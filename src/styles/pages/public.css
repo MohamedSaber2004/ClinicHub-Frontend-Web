@@ -296,7 +296,7 @@
    ------------------------------------------------------------ */
 
 .auth-wrapper {
-    padding: var(--space-8) 0 var(--space-9);
+    padding: var(--space-8) var(--space-4) var(--space-9);
 }
 
 .auth-card {
