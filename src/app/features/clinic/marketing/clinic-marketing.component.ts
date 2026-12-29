@@ -8,6 +8,7 @@ import type { AdDto, AdPackageDto } from '../../../core/models';
 import { MediaType } from '../../../core/models';
 import { AttachmentService } from '../../../core/services/attachment.service';
 import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
+import { ImageFallbackDirective } from '../../../shared/directives/image-fallback.directive';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ClinicApiService } from '../services/clinic-api.service';
@@ -15,7 +16,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 @Component({
   selector: 'app-clinic-marketing',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe, ImageFallbackDirective],
   template: `
     <div class="page-header cm-page-head">
       <div>
@@ -148,7 +149,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
                     @if (imgs.length > 0) {
                       <div class="ad-preview-visuals-row">
                         @for (img of imgs.slice(0, 2); track img) {
-                          <img class="ad-preview-visual-thumb" [src]="resolveUrl(img)" [alt]="ad.clinicName" loading="lazy" />
+                          <img class="ad-preview-visual-thumb" [src]="resolveUrl(img)" [alt]="ad.clinicName" appFallback="clinic" loading="lazy" />
                         }
                         @if (imgs.length > 2) {
                           <span class="badge badge-info cm-badge-inline">+{{ imgs.length - 2 }}</span>
@@ -225,7 +226,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
                     <div class="ad-logo-grid">
                       @for (logo of uploadedLogos(); track logo; let i = $index) {
                         <div class="ad-logo-card">
-                          <img [src]="resolveUrl(logo)" class="ad-logo-card-img" alt="شعار الإعلان" />
+                          <img [src]="resolveUrl(logo)" class="ad-logo-card-img" alt="شعار الإعلان" appFallback="clinic" />
                           <button type="button" class="ad-logo-card-del" (click)="removeLogo(i)" aria-label="حذف الشعار">
                             <i class="bi bi-x"></i>
                           </button>

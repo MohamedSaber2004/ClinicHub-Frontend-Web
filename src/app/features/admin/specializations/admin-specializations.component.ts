@@ -363,8 +363,8 @@ export class AdminSpecializationsComponent implements OnInit {
           name: v.name,
           arName: v.arName,
           description: v.description || null,
-          icon: this.selectedFile(),
-          currentIcon: this.uploadedIconName(),
+          icon: this.uploadedIconName() || null,
+          currentIcon: this.uploadedIconName() || null,
           isFamous: v.isFamous,
           isActive: v.isActive,
         })
@@ -375,7 +375,7 @@ export class AdminSpecializationsComponent implements OnInit {
           name: v.name,
           arName: v.arName,
           description: v.description || null,
-          icon: this.selectedFile(),
+          icon: this.uploadedIconName() || null,
           isFamous: v.isFamous,
           isActive: v.isActive,
         })

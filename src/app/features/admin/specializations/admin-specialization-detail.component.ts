@@ -4,11 +4,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SpecializationService } from '../../../core/services/specialization.service';
 import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import type { SpecializationDto } from '../../../core/models';
+import { ImageFallbackDirective } from '../../../shared';
 
 @Component({
   selector: 'app-admin-specialization-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ImageFallbackDirective],
   template: `
     <div>
       <div class="page-header">
@@ -34,7 +35,7 @@ import type { SpecializationDto } from '../../../core/models';
         <div class="card p-4">
           <div class="d-flex align-items-center gap-3 mb-4">
             @if (iconUrl()) {
-              <img [src]="iconUrl()" [alt]="spec()!.arName" class="rounded" width="64" height="64" />
+              <img [src]="iconUrl()" [alt]="spec()!.arName" appFallback="clinic" class="rounded" width="64" height="64" />
             } @else {
               <div class="icon-wrapper icon-wrapper--primary"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div>
             }

@@ -59,7 +59,8 @@
 
 .ch-bell-dropdown {
     width: 356px;
-    max-height: 460px;
+    max-width: calc(100vw - 24px);
+    max-height: min(460px, calc(100dvh - 80px));
     background: var(--glass-bg);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
@@ -228,7 +229,9 @@
     border: 1px solid var(--clr-border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-pop);
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: calc(100dvh - 32px);
 }
 
 .modal-backdrop.show {

@@ -2,7 +2,11 @@ import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angul
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
+import {
+  disposeGoogleMap,
+  loadGoogleMapsLibrary,
+  refreshGoogleMapLayout,
+} from '../../../core/utils/google-maps-loader';
 import { environment } from '../../../../environments/environment';
 import { AdminApiService } from '../services/admin-api.service';
 import { SpecializationService } from '../../../core/services/specialization.service';
@@ -363,22 +367,18 @@ export class AdminClinicsComponent implements OnInit {
   }
 
   private async initCreateMap(): Promise<void> {
-    if (!this.createMapContainer?.nativeElement || !this.hasMapKey) return;
+    const container = this.createMapContainer?.nativeElement;
+    if (!container || !container.isConnected || !this.hasMapKey) return;
     try {
-      setOptions({
-        key: environment.googleMapsApiKey,
-        v: 'weekly',
-        language: 'ar',
-        region: 'EG',
-        libraries: ['places'],
-      });
-      const { Map } = (await importLibrary('maps')) as google.maps.MapsLibrary;
+      const { Map } = await loadGoogleMapsLibrary();
+      if (!container.isConnected) return;
+      disposeGoogleMap(this.mapInstance, this.markerInstance);
       const center = {
         lat: Number(this.createForm.controls.lat.value) || 30.0444,
         lng: Number(this.createForm.controls.lng.value) || 31.2357,
       };
 
-      const map = new Map(this.createMapContainer.nativeElement, {
+      const map = new Map(container, {
         center,
         zoom: 13,
         minZoom: 3,
@@ -413,6 +413,7 @@ export class AdminClinicsComponent implements OnInit {
 
       this.mapInstance = map;
       this.markerInstance = marker;
+      refreshGoogleMapLayout(map, center);
     } catch {
       this.mapFailed.set(true);
     }

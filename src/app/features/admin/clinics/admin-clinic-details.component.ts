@@ -2,7 +2,11 @@ import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angul
 import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
+import {
+  disposeGoogleMap,
+  loadGoogleMapsLibrary,
+  refreshGoogleMapLayout,
+} from '../../../core/utils/google-maps-loader';
 import { environment } from '../../../../environments/environment';
 import { AdminApiService } from '../services/admin-api.service';
 import type { ClinicDetailsDto } from '../../../core/models';
@@ -102,22 +106,22 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
         <div class="detail-tabs">
           <ul class="nav nav-tabs ad-tabs mb-3" role="tablist">
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab() === 'overview'" (click)="activeTab.set('overview')">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')">
                 نظرة عامة
               </button>
             </li>
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab() === 'doctors'" (click)="activeTab.set('doctors')">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'doctors'" (click)="setTab('doctors')">
                 الأطباء ({{ clinic()!.doctors?.length ?? 0 }})
               </button>
             </li>
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab() === 'staff'" (click)="activeTab.set('staff')">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'staff'" (click)="setTab('staff')">
                 الموظفين ({{ clinic()!.staff?.length ?? 0 }})
               </button>
             </li>
             <li class="nav-item">
-              <button type="button" class="nav-link" [class.active]="activeTab() === 'ratings'" (click)="activeTab.set('ratings')">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'ratings'" (click)="setTab('ratings')">
                 التقييمات ({{ clinic()!.totalRatings }})
               </button>
             </li>
@@ -422,6 +426,20 @@ export class AdminClinicDetailsComponent implements OnInit {
     this.load();
   }
 
+  setTab(tab: ClinicTab): void {
+    const previous = this.activeTab();
+    if (previous === tab) return;
+    if (previous === 'overview') {
+      disposeGoogleMap(this.mapInstance, this.markerInstance);
+      this.mapInstance = null;
+      this.markerInstance = null;
+    }
+    this.activeTab.set(tab);
+    if (tab === 'overview' && this.hasMapKey && this.clinic()) {
+      setTimeout(() => void this.initDetailsMap(), 0);
+    }
+  }
+
   load(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
@@ -451,21 +469,17 @@ export class AdminClinicDetailsComponent implements OnInit {
   }
 
   private async initDetailsMap(): Promise<void> {
-    if (!this.detailsMapContainer?.nativeElement || !this.hasMapKey) return;
+    const container = this.detailsMapContainer?.nativeElement;
+    if (!container || !container.isConnected || !this.hasMapKey) return;
     try {
-      setOptions({
-        key: environment.googleMapsApiKey,
-        v: 'weekly',
-        language: 'ar',
-        region: 'EG',
-        libraries: ['places'],
-      });
-      const { Map } = (await importLibrary('maps')) as google.maps.MapsLibrary;
+      const { Map } = await loadGoogleMapsLibrary();
+      if (!container.isConnected) return;
+      disposeGoogleMap(this.mapInstance, this.markerInstance);
       const lat = Number(this.locationForm.controls.latitude.value) || 30.0444;
       const lng = Number(this.locationForm.controls.longitude.value) || 31.2357;
       const center = { lat, lng };
 
-      const map = new Map(this.detailsMapContainer.nativeElement, {
+      const map = new Map(container, {
         center,
         zoom: 14,
         minZoom: 3,
@@ -500,6 +514,7 @@ export class AdminClinicDetailsComponent implements OnInit {
 
       this.mapInstance = map;
       this.markerInstance = marker;
+      refreshGoogleMapLayout(map, center);
     } catch {
       this.mapFailed.set(true);
     }

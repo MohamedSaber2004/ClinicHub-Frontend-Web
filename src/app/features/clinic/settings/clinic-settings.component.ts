@@ -9,7 +9,11 @@ import {
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
+import {
+  disposeGoogleMap,
+  loadGoogleMapsLibrary,
+  refreshGoogleMapLayout,
+} from '../../../core/utils/google-maps-loader';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { ClinicDetailsDto, SpecializationDto } from '../../../core/models';
@@ -370,16 +374,18 @@ export class ClinicSettingsComponent implements OnInit {
   }
 
   private async initMap(): Promise<void> {
-    if (!this.mapContainer?.nativeElement || !this.hasMapKey) return;
+    const container = this.mapContainer?.nativeElement;
+    if (!container || !container.isConnected || !this.hasMapKey) return;
     try {
-      setOptions({ key: environment.googleMapsApiKey, language: 'ar' });
-      const { Map } = (await importLibrary('maps')) as google.maps.MapsLibrary;
+      const { Map } = await loadGoogleMapsLibrary();
+      if (!container.isConnected) return;
+      disposeGoogleMap(this.mapInstance, this.markerInstance);
       const center = {
         lat: Number(this.form.controls.latitude.value) || 31.0409,
         lng: Number(this.form.controls.longitude.value) || 31.3785,
       };
 
-      const map = new Map(this.mapContainer.nativeElement, {
+      const map = new Map(container, {
         center,
         zoom: 13,
         minZoom: 3,
@@ -414,6 +420,7 @@ export class ClinicSettingsComponent implements OnInit {
 
       this.mapInstance = map;
       this.markerInstance = marker;
+      refreshGoogleMapLayout(map, center);
     } catch {
       // Map library unavailable — fallback silently without blocking settings form
     }

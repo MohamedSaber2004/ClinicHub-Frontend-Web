@@ -130,7 +130,7 @@ export interface CreateSpecializationRequest {
   name: string;
   arName: string;
   description?: string | null;
-  icon?: File | null;
+  icon?: string | null;
   isFamous: boolean;
   isActive?: boolean;
 }
@@ -140,7 +140,7 @@ export interface UpdateSpecializationRequest {
   name: string;
   arName: string;
   description?: string | null;
-  icon?: File | null;
+  icon?: string | null;
   currentIcon?: string | null;
   isFamous: boolean;
   isActive: boolean;
