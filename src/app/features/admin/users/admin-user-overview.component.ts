@@ -38,13 +38,13 @@ import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared
               />
               <div>
                 <h1 class="h4 mb-1">{{ user()!.fullName }}</h1>
-                <div class="text-muted">{{ user()!.email }} · {{ user()!.phone }}</div>
+                <div class="text-muted">{{ user()!.email }} · {{ user()!.phone || '—' }}</div>
                 <div class="d-flex flex-wrap gap-1 mt-1">
                   <span class="badge" [class.badge-success]="user()!.isActive" [class.badge-danger]="!user()!.isActive">
-                    {{ user()!.isActive ? 'نشط' : 'موقوف' }}
+                    {{ user()!.isActive ? 'نشط' : 'غير نشط' }}
                   </span>
-                  @for (r of user()!.roles; track r) {
-                    <span class="badge badge-info">{{ r }}</span>
+                  @for (badge of getRoleBadges(user()!.roles, user()!.isFreelanceDoctor); track badge.label) {
+                    <span class="badge" [class]="badge.cssClass">{{ badge.label }}</span>
                   }
                 </div>
               </div>
@@ -75,8 +75,8 @@ import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared
               <div class="stat-card">
                 <div class="icon-wrapper icon-wrapper--primary"><i class="bi bi-star" aria-hidden="true"></i></div>
                 <div class="stat-info">
-                  <div class="stat-value">{{ user()!.avgRating ?? '—' }}</div>
-                  <div class="stat-label">متوسط التقييم ({{ user()!.reviewCount }})</div>
+                  <div class="stat-value">{{ user()!.reviewCount > 0 && user()!.avgRating != null ? (user()!.avgRating | number: '1.1-1') : '—' }}</div>
+                  <div class="stat-label">متوسط التقييم {{ user()!.reviewCount > 0 ? '(' + user()!.reviewCount + ' تقييم)' : '' }}</div>
                 </div>
               </div>
             </div>
@@ -116,6 +116,30 @@ export class AdminUserOverviewComponent implements OnInit {
         this.errorMessage.set(err?.message || 'تعذر تحميل بيانات المستخدم');
         this.loading.set(false);
       },
+    });
+  }
+
+  getRoleBadges(roles: string[] | undefined, isFreelance: boolean | undefined): { label: string; cssClass: string }[] {
+    if (!roles || roles.length === 0) {
+      return [{ label: 'مريض', cssClass: 'badge-subtle' }];
+    }
+    return roles.map((r) => {
+      if (r === 'Doctor' && isFreelance) {
+        return { label: 'طبيب حر', cssClass: 'badge-warning' };
+      }
+      if (r === 'SuperAdmin' || r === 'SystemAdmin') {
+        return { label: 'مدير النظام', cssClass: 'badge-info' };
+      }
+      if (r === 'ClinicOwner' || r === 'ClinicManager') {
+        return { label: 'مدير عيادة', cssClass: 'badge-info' };
+      }
+      if (r === 'Doctor') {
+        return { label: 'طبيب', cssClass: 'badge-info' };
+      }
+      if (r === 'ClinicStaff' || r === 'Staff') {
+        return { label: 'موظف', cssClass: 'badge-info' };
+      }
+      return { label: 'مريض', cssClass: 'badge-info' };
     });
   }
 }

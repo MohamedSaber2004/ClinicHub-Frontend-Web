@@ -52,8 +52,8 @@ import { PaginationComponent, ToastService } from '../../../shared';
           <div class="stat-card">
             <div class="icon-wrapper icon-wrapper--green"><i class="bi bi-graph-up" aria-hidden="true"></i></div>
             <div class="stat-info">
-              <div class="stat-value">{{ stats()!.todayRevenue | number }}</div>
-              <div class="stat-label">إيرادات اليوم</div>
+              <div class="stat-value">{{ stats()!.todayRevenue | number: '1.2-2' }} ج.م</div>
+              <div class="stat-label">إيرادات الشهر</div>
             </div>
           </div>
           <div class="stat-card">
@@ -91,27 +91,32 @@ import { PaginationComponent, ToastService } from '../../../shared';
             <label class="form-label">النوع</label>
             <select class="form-select" [(ngModel)]="typeFilter" (change)="applyFilter()">
               <option value="">الكل</option>
-              <option value="0">حجز موعد</option>
-              <option value="1">اشتراك</option>
-              <option value="2">إعلان</option>
+              <option value="0">موعد مريض</option>
+              <option value="1">اشتراك عيادة</option>
+              <option value="2">خدمة إعلانية</option>
             </select>
           </div>
           <div class="col-md-2">
             <label class="form-label">الحالة</label>
             <select class="form-select" [(ngModel)]="statusFilter" (change)="applyFilter()">
               <option value="">الكل</option>
-              <option value="0">قيد الانتظار</option>
+              <option value="0">معلق</option>
               <option value="1">ناجح</option>
               <option value="2">فاشل</option>
               <option value="3">مسترد</option>
+              <option value="4">قيد المعالجة</option>
+              <option value="5">مسترد جزئياً</option>
+              <option value="6">استرداد معلق</option>
+              <option value="7">فشل الاسترداد</option>
             </select>
           </div>
           <div class="col-md-2">
-            <label class="form-label">الوسيلة</label>
+            <label class="form-label">طريقة الدفع</label>
             <select class="form-select" [(ngModel)]="methodFilter" (change)="applyFilter()">
               <option value="">الكل</option>
               <option value="0">نقدي</option>
-              <option value="1">Paymob</option>
+              <option value="1">Paymob - محفظة إلكترونية</option>
+              <option value="2">Paymob - بطاقة ائتمانية</option>
             </select>
           </div>
           <div class="col-md-2">
@@ -140,9 +145,11 @@ import { PaginationComponent, ToastService } from '../../../shared';
                   <th>الدافع</th>
                   <th>المبلغ</th>
                   <th>رسوم المنصة</th>
-                  <th>الوسيلة</th>
+                  <th>صافي العيادة</th>
+                  <th>طريقة الدفع</th>
                   <th>الحالة</th>
                   <th>التاريخ</th>
+                  <th>رقم مرجعي</th>
                   <th></th>
                 </tr>
               </thead>
@@ -150,15 +157,22 @@ import { PaginationComponent, ToastService } from '../../../shared';
                 @for (p of payments(); track p.id) {
                   <tr>
                     <td class="font-monospace small">{{ p.code }}</td>
-                    <td>{{ typeLabel(p.type) }}</td>
-                    <td>{{ p.payer }}</td>
-                    <td class="fw-semibold">{{ p.amount | number }} {{ p.currency }}</td>
-                    <td>{{ p.platformFee | number }}</td>
-                    <td>{{ p.method === 0 ? 'نقدي' : 'Paymob' }}</td>
                     <td>
-                      <span class="badge" [ngClass]="statusClass(p.status)">{{ statusLabel(p.status) }}</span>
+                      <span class="badge badge--dot" [ngClass]="typeClass(p.type)">{{ typeLabel(p.type) }}</span>
+                    </td>
+                    <td>{{ p.payer }}</td>
+                    <td class="fw-semibold">{{ p.amount | number: '1.2-2' }} {{ p.currency || 'ج.م' }}</td>
+                    <td>{{ p.platformFee | number: '1.2-2' }} ج.م</td>
+                    <td>{{ p.clinicNetAmount | number: '1.2-2' }} ج.م</td>
+                    <td>{{ methodLabel(p.method) }}</td>
+                    <td>
+                      <span class="badge badge--dot" [ngClass]="statusClass(p.status)">{{ statusLabel(p.status) }}</span>
+                      @if (p.refundedAmount > 0) {
+                        <div class="small text-muted">مسترد: {{ p.refundedAmount | number: '1.2-2' }} ج.م</div>
+                      }
                     </td>
                     <td>{{ p.date | date: 'shortDate' }}</td>
+                    <td class="font-monospace small">{{ p.refNumber || '—' }}</td>
                     <td>
                       <a [routerLink]="['/admin/payments', p.id]" class="btn btn-ghost btn-sm">تفاصيل</a>
                     </td>
@@ -238,10 +252,11 @@ import { PaginationComponent, ToastService } from '../../../shared';
                       </select>
                     </div>
                     <div class="col-md-6">
-                      <label class="form-label">الوسيلة</label>
+                      <label class="form-label">طريقة الدفع</label>
                       <select class="form-select" formControlName="method">
                         <option [ngValue]="0">نقدي</option>
-                        <option [ngValue]="1">Paymob</option>
+                        <option [ngValue]="1">Paymob - محفظة إلكترونية</option>
+                        <option [ngValue]="2">Paymob - بطاقة ائتمانية</option>
                       </select>
                     </div>
                     <div class="col-md-6">
@@ -322,10 +337,28 @@ export class AdminPaymentsComponent implements OnInit {
 
   typeLabel(type: number): string {
     switch (type) {
-      case 0: return 'موعد';
-      case 1: return 'اشتراك';
-      case 2: return 'إعلان';
-      default: return 'أخرى';
+      case 0: return 'موعد مريض';
+      case 1: return 'اشتراك عيادة';
+      case 2: return 'خدمة إعلانية';
+      default: return 'غير معروف';
+    }
+  }
+
+  typeClass(type: number): string {
+    switch (type) {
+      case 0: return 'badge-info';
+      case 1: return 'badge-primary';
+      case 2: return 'badge-warning';
+      default: return 'badge-info';
+    }
+  }
+
+  methodLabel(method: number): string {
+    switch (method) {
+      case 0: return 'نقدي';
+      case 1: return 'Paymob - محفظة';
+      case 2: return 'Paymob - بطاقة';
+      default: return 'غير معروف';
     }
   }
 
@@ -335,16 +368,24 @@ export class AdminPaymentsComponent implements OnInit {
       case 1: return 'ناجح';
       case 2: return 'فاشل';
       case 3: return 'مسترد';
+      case 4: return 'قيد المعالجة';
+      case 5: return 'مسترد جزئياً';
+      case 6: return 'استرداد معلق';
+      case 7: return 'فشل الاسترداد';
       default: return 'غير معروف';
     }
   }
 
   statusClass(status: number): string {
     switch (status) {
-      case 1: return 'badge-success';
       case 0: return 'badge-warning';
+      case 1: return 'badge-success';
       case 2: return 'badge-danger';
       case 3: return 'badge-info';
+      case 4: return 'badge-info';
+      case 5: return 'badge-warning';
+      case 6: return 'badge-warning';
+      case 7: return 'badge-danger';
       default: return 'badge-info';
     }
   }

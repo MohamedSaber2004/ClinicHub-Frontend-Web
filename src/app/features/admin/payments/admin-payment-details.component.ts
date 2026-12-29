@@ -20,7 +20,7 @@ import { ToastService } from '../../../shared';
           </h1>
         </div>
         <div class="page-header-actions">
-          @if (detail()?.status === 1) {
+          @if (canRefund()) {
             <button type="button" class="btn btn-danger btn-sm" (click)="openRefund()">
               <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
               استرداد المبلغ
@@ -43,13 +43,17 @@ import { ToastService } from '../../../shared';
             <div class="card p-4">
               <div class="row g-3">
                 <div class="col-md-6"><strong>الكود:</strong> <span class="font-monospace">{{ detail()!.code }}</span></div>
+                <div class="col-md-6"><strong>الحالة:</strong> <span class="badge" [ngClass]="statusClass(detail()!.status)">{{ statusLabel(detail()!.status) }}</span></div>
+                <div class="col-md-6"><strong>النوع:</strong> <span class="badge" [ngClass]="typeClass(detail()!.type)">{{ typeLabel(detail()!.type) }}</span></div>
+                <div class="col-md-6"><strong>طريقة الدفع:</strong> {{ methodLabel(detail()!.method) }}</div>
                 <div class="col-md-6"><strong>الرقم المرجعي:</strong> {{ detail()!.refNumber || '—' }}</div>
-                <div class="col-md-6"><strong>الدافع:</strong> {{ detail()!.payer }}</div>
+                <div class="col-md-6"><strong>ID المعاملة:</strong> <span class="font-monospace">{{ detail()!.transactionId || '—' }}</span></div>
+                <div class="col-md-6"><strong>الدافع:</strong> {{ detail()!.payer }} ({{ detail()!.payerType === 'Clinic' ? 'عيادة' : 'مريض' }})</div>
                 <div class="col-md-6"><strong>البريد:</strong> {{ detail()!.payerEmail || '—' }}</div>
                 <div class="col-md-6"><strong>الهاتف:</strong> {{ detail()!.payerPhone || '—' }}</div>
                 <div class="col-md-6"><strong>البند:</strong> {{ detail()!.itemName }}</div>
-                <div class="col-md-6"><strong>المبلغ:</strong> <span class="fw-semibold">{{ detail()!.amount | number }} ج.م</span></div>
-                <div class="col-md-6"><strong>المسترد:</strong> {{ detail()!.refundedAmount | number }} ج.م</div>
+                <div class="col-md-6"><strong>المبلغ:</strong> <span class="fw-semibold">{{ detail()!.amount | number: '1.2-2' }} ج.م</span></div>
+                <div class="col-md-6"><strong>المسترد:</strong> {{ detail()!.refundedAmount | number: '1.2-2' }} ج.م</div>
                 <div class="col-md-6"><strong>التاريخ:</strong> {{ detail()!.date | date: 'medium' }}</div>
                 <div class="col-md-6"><strong>ملاحظات:</strong> {{ detail()!.notes || '—' }}</div>
               </div>
@@ -122,6 +126,67 @@ export class AdminPaymentDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  canRefund(): boolean {
+    const d = this.detail();
+    if (!d) return false;
+    return (d.status === 1 || d.status === 5) && (d.amount - d.refundedAmount) > 0;
+  }
+
+  typeLabel(type: number): string {
+    switch (type) {
+      case 0: return 'موعد مريض';
+      case 1: return 'اشتراك عيادة';
+      case 2: return 'خدمة إعلانية';
+      default: return 'غير معروف';
+    }
+  }
+
+  typeClass(type: number): string {
+    switch (type) {
+      case 0: return 'badge-info';
+      case 1: return 'badge-primary';
+      case 2: return 'badge-warning';
+      default: return 'badge-info';
+    }
+  }
+
+  methodLabel(method: number): string {
+    switch (method) {
+      case 0: return 'نقدي';
+      case 1: return 'Paymob - محفظة إلكترونية';
+      case 2: return 'Paymob - بطاقة ائتمانية';
+      default: return 'غير معروف';
+    }
+  }
+
+  statusLabel(status: number): string {
+    switch (status) {
+      case 0: return 'معلق';
+      case 1: return 'ناجح';
+      case 2: return 'فاشل';
+      case 3: return 'مسترد';
+      case 4: return 'قيد المعالجة';
+      case 5: return 'مسترد جزئياً';
+      case 6: return 'استرداد معلق';
+      case 7: return 'فشل الاسترداد';
+      default: return 'غير معروف';
+    }
+  }
+
+  statusClass(status: number): string {
+    switch (status) {
+      case 0: return 'badge-warning';
+      case 1: return 'badge-success';
+      case 2: return 'badge-danger';
+      case 3: return 'badge-info';
+      case 4: return 'badge-info';
+      case 5: return 'badge-warning';
+      case 6: return 'badge-warning';
+      case 7: return 'badge-danger';
+      default: return 'badge-info';
+    }
   }
 
   load(): void {

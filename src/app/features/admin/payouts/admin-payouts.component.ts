@@ -53,8 +53,8 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
           <div class="stat-card h-100">
             <div class="icon-wrapper icon-wrapper--blue flex-shrink-0"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
             <div class="stat-info">
-              <div class="stat-value tabular">{{ (preview()?.totalEligible ?? 0) | number }}</div>
-              <div class="stat-label">عيادات مؤهلة للتحويل</div>
+              <div class="stat-value tabular" dir="ltr">{{ (preview()?.totalEligible ?? 0) | number: '1.2-2' }} ج.م</div>
+              <div class="stat-label">إجمالي الصافي القابل للتحويل</div>
             </div>
           </div>
         </div>
@@ -149,9 +149,10 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                         <span
                           class="badge badge--dot"
                           [class.badge-secondary]="b.status === 0 || b.status === 6"
-                          [class.badge-info]="b.status === 1 || b.status === 2"
+                          [class.badge-warning]="b.status === 1 || b.status === 4"
+                          [class.badge-primary]="b.status === 2"
                           [class.badge-success]="b.status === 3"
-                          [class.badge-warning]="b.status === 4 || b.status === 5"
+                          [class.badge-danger]="b.status === 5"
                         >
                           {{ batchStatusLabel(b.status) }}
                         </span>
@@ -212,13 +213,16 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                     <tr>
                       <td class="fw-semibold">{{ a.clinicName }}</td>
                       <td>{{ a.holderName }}</td>
-                      <td>{{ a.bankCode }}</td>
+                      <td>{{ bankName(a.bankCode) }}</td>
                       <td class="font-monospace small">{{ a.maskedAccountNumber }}</td>
-                      <td>{{ a.availableBalance | number }} ج.م</td>
+                      <td>{{ a.availableBalance | number: '1.2-2' }} ج.م</td>
                       <td>
-                        <span class="badge" [class.badge-success]="a.status === 1" [class.badge-warning]="a.status === 0" [class.badge-danger]="a.status === 2">
-                          {{ a.status === 1 ? 'موثق' : a.status === 2 ? 'مرفوض' : 'معلق' }}
+                        <span class="badge" [ngClass]="accountStatusClass(a.status)">
+                          {{ accountStatusLabel(a.status) }}
                         </span>
+                        @if (a.status === 2 && a.rejectionReason) {
+                          <div class="small text-muted">{{ a.rejectionReason }}</div>
+                        }
                       </td>
                       <td>
                         <div class="d-flex gap-1">
@@ -323,12 +327,67 @@ export class AdminPayoutsComponent implements OnInit {
   batchStatusLabel(status: number): string {
     switch (status) {
       case 0: return 'مسودة';
-      case 1: return 'معتمدة';
+      case 1: return 'معتمدة بانتظار التنفيذ';
       case 2: return 'قيد التنفيذ';
       case 3: return 'مكتملة';
-      case 4: return 'ملغاة';
-      default: return `حالة ${status}`;
+      case 4: return 'نجحت جزئياً';
+      case 5: return 'فاشلة';
+      case 6: return 'ملغاة';
+      default: return 'غير معروفة';
     }
+  }
+
+  accountStatusLabel(status: number | null | undefined): string {
+    switch (status) {
+      case 0: return 'بانتظار الاعتماد';
+      case 1: return 'معتمد';
+      case 2: return 'مرفوض';
+      case 3: return 'موقوف';
+      default: return 'لا يوجد حساب';
+    }
+  }
+
+  accountStatusClass(status: number | null | undefined): string {
+    switch (status) {
+      case 0: return 'badge-warning';
+      case 1: return 'badge-success';
+      case 2: return 'badge-danger';
+      case 3: return 'badge-secondary';
+      default: return 'badge-secondary';
+    }
+  }
+
+  bankName(code: string | null | undefined): string {
+    if (!code) return '—';
+    const names: Record<string, string> = {
+      CIB: 'البنك التجاري الدولي',
+      NBE: 'البنك الأهلي المصري',
+      MISR: 'بنك مصر',
+      QNB: 'QNB الأهلي',
+      HSBC: 'HSBC',
+      CAE: 'بنك القاهرة',
+      AAIB: 'البنك العربي الأفريقي الدولي',
+      ADIB: 'بنك أبوظبي الإسلامي',
+      ADCB: 'بنك أبوظبي التجاري',
+      ENBD: 'بنك الإمارات دبي الوطني',
+      SAIB: 'بنك الاستثمار العربي',
+      NBK: 'بنك الكويت الوطني',
+      BLOM: 'بنك لبنان والمهجر',
+      FAB: 'بنك أبوظبي الأول',
+      ABC: 'البنك العربي',
+      AUB: 'البنك الأهلي المتحد',
+      EGB: 'البنك المصري الخليجي',
+      HDB: 'بنك التنمية الصناعية',
+      ARAB: 'البنك العربي',
+      ABRK: 'بنك البركة',
+      POST: 'البريد المصري',
+      NSB: 'بنك ناصر الاجتماعي',
+      SCB: 'ستاندرد تشارترد',
+      MASH: 'بنك المشرق',
+      NBG: 'البنك الأهلي اليوناني',
+      CBE: 'البنك المركزي المصري',
+    };
+    return names[code] || code;
   }
 
   loadAll(): void {

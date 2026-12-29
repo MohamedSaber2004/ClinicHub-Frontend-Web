@@ -41,14 +41,14 @@ import { UserSubSidebarComponent } from '../../../shared';
                 <tbody>
                   @for (r of user()!.requests; track r.requestId) {
                     <tr>
-                      <td>{{ r.requestedRole }}</td>
+                      <td><span class="badge badge-info">{{ getRoleLabel(r.requestedRole) }}</span></td>
                       <td>
-                        <span class="badge" [class.badge-success]="r.status === 1" [class.badge-warning]="r.status === 0" [class.badge-danger]="r.status === 2">
-                          {{ r.status === 1 ? 'مقبول' : r.status === 2 ? 'مرفوض' : 'معلق' }}
+                        <span class="badge" [class]="getStatusClass(r.status)">
+                          {{ getStatusLabel(r.status) }}
                         </span>
                       </td>
-                      <td>{{ r.requestedAt | date: 'shortDate' }}</td>
-                      <td>{{ r.reviewedAt ? (r.reviewedAt | date: 'shortDate') : '—' }}</td>
+                      <td>{{ r.requestedAt | date: 'yyyy-MM-dd' }}</td>
+                      <td>{{ r.reviewedAt ? (r.reviewedAt | date: 'yyyy-MM-dd') : '—' }}</td>
                     </tr>
                   }
                 </tbody>
@@ -82,5 +82,44 @@ export class AdminUserRequestsComponent implements OnInit {
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  getRoleLabel(role: number): string {
+    switch (role) {
+      case 16:
+        return 'مدير عيادة';
+      case 4:
+        return 'طبيب';
+      case 8:
+        return 'موظف عيادة';
+      default:
+        return 'غير معروف';
+    }
+  }
+
+  getStatusLabel(status: number): string {
+    switch (status) {
+      case 0:
+        return 'قيد الانتظار';
+      case 1:
+        return 'مقبول';
+      case 2:
+        return 'مرفوض';
+      default:
+        return '—';
+    }
+  }
+
+  getStatusClass(status: number): string {
+    switch (status) {
+      case 0:
+        return 'badge-warning';
+      case 1:
+        return 'badge-success';
+      case 2:
+        return 'badge-danger';
+      default:
+        return 'badge-subtle';
+    }
   }
 }

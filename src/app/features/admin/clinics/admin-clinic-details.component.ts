@@ -27,17 +27,65 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
     StarRatingComponent,
   ],
   template: `
-    <div>
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">
-            <span class="page-title-icon"><i class="bi bi-hospital" aria-hidden="true"></i></span>
-            {{ clinic()?.nameAr || clinic()?.name || 'تفاصيل العيادة' }}
-          </h1>
-          <p class="page-header-subtitle">{{ clinic()?.email || '' }}</p>
-        </div>
-        <div class="page-header-actions">
-          @if (clinic()) {
+    <div class="ad-page">
+      @if (loading()) {
+        <div class="card p-4 text-center text-muted">جاري تحميل تفاصيل العيادة...</div>
+      } @else if (errorMessage()) {
+        <div class="alert alert-danger">{{ errorMessage() }}</div>
+      } @else if (clinic()) {
+        <!-- Hero Card -->
+        <div class="clinic-detail-header ad-hero">
+          <div class="cdh-image">
+            <img
+              [src]="clinic()!.imageUrl || clinic()!.logo || '/img/clinic-placeholder.svg'"
+              [alt]="clinic()!.nameAr || clinic()!.name"
+              appFallback="clinic"
+            />
+          </div>
+          <div class="cdh-info">
+            <h2 class="cdh-name">{{ clinic()!.nameAr || clinic()!.name || 'تفاصيل العيادة' }}</h2>
+            @if (clinic()!.specializationNameAr || clinic()!.specializationName) {
+              <div class="cdh-specs">
+                <span class="spec-pill">{{ clinic()!.specializationNameAr || clinic()!.specializationName }}</span>
+              </div>
+            }
+            <div class="cdh-meta">
+              <div class="cdh-rating">
+                <app-star-rating [value]="clinic()!.averageRating ?? 0" />
+                <span dir="ltr">{{ (clinic()!.averageRating ?? 0).toFixed(1) }}</span>
+              </div>
+              <span class="cdh-status">
+                <span class="badge badge--dot" [class.badge-success]="clinic()!.isActive" [class.badge-danger]="!clinic()!.isActive">
+                  {{ clinic()!.isActive ? 'نشط' : 'غير نشط' }}
+                </span>
+              </span>
+            </div>
+            @if (clinic()!.arDescription || clinic()!.description) {
+              <p class="cdh-desc">{{ clinic()!.arDescription || clinic()!.description }}</p>
+            }
+            <div class="cdh-contact">
+              @if (clinic()!.addressAr || clinic()!.address) {
+                <span>{{ clinic()!.addressAr || clinic()!.address }}</span>
+              }
+              @if (clinic()!.phone) {
+                <span dir="ltr">{{ clinic()!.phone }}</span>
+              }
+              @if (clinic()!.email) {
+                <span dir="ltr">{{ clinic()!.email }}</span>
+              }
+              @if (clinic()!.ownerName) {
+                <span>المدير: {{ clinic()!.ownerName }}</span>
+              }
+              @if (clinic()!.ownerEmail) {
+                <span>البريد: <span dir="ltr">{{ clinic()!.ownerEmail }}</span></span>
+              }
+            </div>
+          </div>
+          <div class="cdh-actions">
+            <a routerLink="/admin/clinics" class="btn btn-ghost btn-sm">
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              العودة للعيادات
+            </a>
             <button
               type="button"
               class="btn btn-sm"
@@ -47,210 +95,244 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
             >
               {{ clinic()!.isActive ? 'تعطيل العيادة' : 'تفعيل العيادة' }}
             </button>
-          }
-          <a routerLink="/admin/clinics" class="btn btn-ghost btn-sm">
-            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-            العودة للعيادات
-          </a>
+          </div>
         </div>
-      </div>
 
-      @if (loading()) {
-        <div class="card p-4 text-center text-muted">جاري تحميل تفاصيل العيادة...</div>
-      } @else if (errorMessage()) {
-        <div class="alert alert-danger">{{ errorMessage() }}</div>
-      } @else if (clinic()) {
-        <ul class="nav nav-tabs mb-3" role="tablist">
-          <li class="nav-item">
-            <button type="button" class="nav-link" [class.active]="activeTab() === 'overview'" (click)="activeTab.set('overview')">
-              نظرة عامة
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="nav-link" [class.active]="activeTab() === 'doctors'" (click)="activeTab.set('doctors')">
-              الأطباء ({{ clinic()!.doctors?.length ?? 0 }})
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="nav-link" [class.active]="activeTab() === 'staff'" (click)="activeTab.set('staff')">
-              الموظفون ({{ clinic()!.staff?.length ?? 0 }})
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="nav-link" [class.active]="activeTab() === 'ratings'" (click)="activeTab.set('ratings')">
-              التقييمات ({{ clinic()!.totalRatings }})
-            </button>
-          </li>
-        </ul>
+        <!-- Tabs -->
+        <div class="detail-tabs">
+          <ul class="nav nav-tabs ad-tabs mb-3" role="tablist">
+            <li class="nav-item">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'overview'" (click)="activeTab.set('overview')">
+                نظرة عامة
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'doctors'" (click)="activeTab.set('doctors')">
+                الأطباء ({{ clinic()!.doctors?.length ?? 0 }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'staff'" (click)="activeTab.set('staff')">
+                الموظفين ({{ clinic()!.staff?.length ?? 0 }})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button type="button" class="nav-link" [class.active]="activeTab() === 'ratings'" (click)="activeTab.set('ratings')">
+                التقييمات ({{ clinic()!.totalRatings }})
+              </button>
+            </li>
+          </ul>
 
-        @if (activeTab() === 'overview') {
-          <div class="row g-3">
-            <div class="col-lg-8">
-              <div class="card p-4">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                  <img
-                    [src]="clinic()!.imageUrl || clinic()!.logo || '/img/clinic-placeholder.svg'"
-                    [alt]="clinic()!.nameAr || clinic()!.name"
-                    appFallback="clinic"
-                    class="rounded"
-                    width="64"
-                    height="64"
-                  />
-                  <div>
-                    <h2 class="h5 mb-1">{{ clinic()!.nameAr || clinic()!.name }}</h2>
-                    <span class="badge" [class.badge-success]="clinic()!.isActive" [class.badge-danger]="!clinic()!.isActive">
-                      {{ clinic()!.isActive ? 'نشطة' : 'معطلة' }}
-                    </span>
+          <div class="ad-tabs-panel">
+            @if (activeTab() === 'overview') {
+              <div class="stats-grid stagger mb-3">
+                <div class="stat-card stat-card--brass">
+                  <div class="stat-info">
+                    <span class="stat-value" dir="ltr">{{ (clinic()!.averageRating ?? 0).toFixed(1) }}</span>
+                    <span class="stat-label">متوسط التقييم</span>
+                  </div>
+                  <div class="icon-wrapper icon-wrapper--brass">
+                    <i class="bi bi-star-fill" aria-hidden="true"></i>
                   </div>
                 </div>
-
-                <div class="row g-3">
-                  <div class="col-md-6"><strong>التخصص:</strong> {{ clinic()!.specializationNameAr || clinic()!.specializationName || '—' }}</div>
-                  <div class="col-md-6"><strong>الهاتف:</strong> {{ clinic()!.phone || '—' }}</div>
-                  <div class="col-md-6"><strong>المالك:</strong> {{ clinic()!.ownerName || '—' }}</div>
-                  <div class="col-md-6"><strong>بريد المالك:</strong> {{ clinic()!.ownerEmail || '—' }}</div>
-                  <div class="col-12"><strong>العنوان:</strong> {{ clinic()!.addressAr || clinic()!.address || '—' }}</div>
-                  <div class="col-12"><strong>الوصف:</strong> {{ clinic()!.arDescription || clinic()!.description || '—' }}</div>
+                <div class="stat-card stat-card--info">
+                  <div class="stat-info">
+                    <span class="stat-value" dir="ltr">{{ clinic()!.totalRatings ?? 0 }}</span>
+                    <span class="stat-label">إجمالي التقييمات</span>
+                  </div>
+                  <div class="icon-wrapper icon-wrapper--blue">
+                    <i class="bi bi-chat-square-text-fill" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-info">
+                    <span class="stat-value" dir="ltr">{{ clinic()!.doctors?.length ?? 0 }}</span>
+                    <span class="stat-label">الأطباء</span>
+                  </div>
+                  <div class="icon-wrapper icon-wrapper--primary">
+                    <i class="bi bi-people-fill" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="stat-card stat-card--neutral">
+                  <div class="stat-info">
+                    <span class="stat-value" dir="ltr">{{ clinic()!.staff?.length ?? 0 }}</span>
+                    <span class="stat-label">الموظفين</span>
+                  </div>
+                  <div class="icon-wrapper icon-wrapper--green">
+                    <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="col-lg-4">
-              <div class="card p-4 h-100">
-                <h3 class="h6 mb-3">الموقع على الخريطة</h3>
-                @if (showMap()) {
-                  <div class="form-hint mb-2">اسحب الدبوس أو انقر على الخريطة لتعديل الموقع</div>
-                  <div #detailsMapContainer class="settings-map mb-3" role="application" aria-label="خريطة موقع العيادة"></div>
-                } @else {
-                  <div class="alert alert-warning mb-3" role="alert">
-                    خرائط Google غير متاحة حالياً. يمكنك تعديل الإحداثيات يدوياً.
-                  </div>
-                }
-                <form [formGroup]="locationForm" (ngSubmit)="saveLocation()">
-                  <div class="mb-2">
-                    <label class="form-label">خط العرض (Latitude)</label>
-                    <input type="number" step="any" class="form-input" formControlName="latitude" (change)="syncMarkerFromInputs()" />
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label">خط الطول (Longitude)</label>
-                    <input type="number" step="any" class="form-input" formControlName="longitude" (change)="syncMarkerFromInputs()" />
-                  </div>
-                  <button type="submit" class="btn btn-primary btn-sm w-100" [disabled]="savingLocation()">
-                    {{ savingLocation() ? 'جاري التحديث...' : 'تحديث الإحداثيات' }}
-                  </button>
-                </form>
-                @if (mapsUrl()) {
-                  <a [href]="mapsUrl()" target="_blank" rel="noopener" class="btn btn-ghost btn-sm w-100 mt-2">
-                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                    فتح في خرائط جوجل
-                  </a>
-                }
-              </div>
-            </div>
-          </div>
-        }
-
-        @if (activeTab() === 'doctors') {
-          <div class="card p-3">
-            @if ((clinic()!.doctors?.length ?? 0) === 0) {
-              <div class="text-center text-muted py-4">لا يوجد أطباء مسجلون في هذه العيادة</div>
-            } @else {
-              <div class="table-responsive">
-                <table class="custom-table">
-                  <thead>
-                    <tr>
-                      <th>الطبيب</th>
-                      <th>التخصص</th>
-                      <th>الهاتف</th>
-                      <th>الحالة</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (d of clinic()!.doctors ?? []; track d.id) {
-                      <tr>
-                        <td class="fw-semibold">{{ d.fullName }}</td>
-                        <td>{{ d.specializationName || '—' }}</td>
-                        <td>{{ d.phoneNumber || '—' }}</td>
-                        <td>
-                          <span class="badge" [class.badge-success]="d.isActive !== false" [class.badge-danger]="d.isActive === false">
-                            {{ d.isActive !== false ? 'نشط' : 'موقوف' }}
-                          </span>
-                        </td>
-                        <td>
-                          <a [routerLink]="['/admin/doctors', d.id]" class="btn btn-ghost btn-sm">الملف</a>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          </div>
-        }
-
-        @if (activeTab() === 'staff') {
-          <div class="card p-3">
-            @if ((clinic()!.staff?.length ?? 0) === 0) {
-              <div class="text-center text-muted py-4">لا يوجد موظفون مسجلون في هذه العيادة</div>
-            } @else {
-              <div class="table-responsive">
-                <table class="custom-table">
-                  <thead>
-                    <tr>
-                      <th>الاسم</th>
-                      <th>البريد الإلكتروني</th>
-                      <th>الهاتف</th>
-                      <th>الحالة</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (s of clinic()!.staff ?? []; track s.id) {
-                      <tr>
-                        <td class="fw-semibold">{{ s.fullName }}</td>
-                        <td>{{ s.email || '—' }}</td>
-                        <td>{{ s.phoneNumber || '—' }}</td>
-                        <td>
-                          <span class="badge" [class.badge-success]="s.isActive" [class.badge-danger]="!s.isActive">
-                            {{ s.isActive ? 'نشط' : 'موقوف' }}
-                          </span>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          </div>
-        }
-
-        @if (activeTab() === 'ratings') {
-          <div class="card p-3">
-            <div class="d-flex align-items-center gap-3 mb-3">
-              <div class="h3 mb-0">{{ (clinic()!.averageRating ?? 0).toFixed(1) }}</div>
-              <app-star-rating [value]="clinic()!.averageRating ?? 0" />
-              <span class="text-muted small">({{ clinic()!.totalRatings }} تقييم)</span>
-            </div>
-            @if ((clinic()!.recentRatings?.length ?? 0) === 0) {
-              <div class="text-center text-muted py-4">لا توجد تقييمات حديثة</div>
-            } @else {
-              <div class="list-group list-group-flush">
-                @for (r of clinic()!.recentRatings ?? []; track r.id) {
-                  <div class="list-group-item">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                      <strong>{{ r.userName || 'مستخدم' }}</strong>
-                      <span class="small text-muted">{{ r.createdAt | date: 'shortDate' }}</span>
+              <div class="row g-3">
+                <div class="col-lg-8">
+                  @if (clinic()!.arDescription || clinic()!.description) {
+                    <div class="ad-panel mb-3">
+                      <div class="section-head">
+                        <h3 class="section-head-title">الوصف</h3>
+                      </div>
+                      <p class="ad-panel-body mb-0">{{ clinic()!.arDescription || clinic()!.description }}</p>
                     </div>
-                    <app-star-rating [value]="r.value" />
-                    @if (r.review) {
-                      <p class="mb-0 mt-1 text-muted">{{ r.review }}</p>
+                  }
+                  <div class="ad-panel">
+                    <div class="section-head">
+                      <h3 class="section-head-title">معلومات العيادة</h3>
+                    </div>
+                    <div class="row g-3">
+                      <div class="col-md-6"><strong>التخصص:</strong> {{ clinic()!.specializationNameAr || clinic()!.specializationName || '—' }}</div>
+                      <div class="col-md-6"><strong>الهاتف:</strong> <span dir="ltr">{{ clinic()!.phone || '—' }}</span></div>
+                      <div class="col-md-6"><strong>البريد الإلكتروني:</strong> <span dir="ltr">{{ clinic()!.email || '—' }}</span></div>
+                      <div class="col-md-6"><strong>المالك:</strong> {{ clinic()!.ownerName || '—' }}</div>
+                      <div class="col-md-6"><strong>بريد المالك:</strong> <span dir="ltr">{{ clinic()!.ownerEmail || '—' }}</span></div>
+                      <div class="col-12"><strong>العنوان:</strong> {{ clinic()!.addressAr || clinic()!.address || '—' }}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="ad-panel h-100">
+                    <div class="section-head">
+                      <h3 class="section-head-title">الموقع على الخريطة</h3>
+                    </div>
+                    @if (showMap()) {
+                      <div class="form-hint mb-2">اسحب الدبوس أو انقر على الخريطة لتعديل الموقع</div>
+                      <div #detailsMapContainer class="settings-map mb-3" role="application" aria-label="خريطة موقع العيادة"></div>
+                    } @else {
+                      <div class="alert alert-warning mb-3" role="alert">
+                        خرائط Google غير متاحة حالياً. يمكنك تعديل الإحداثيات يدوياً.
+                      </div>
+                    }
+                    <form [formGroup]="locationForm" (ngSubmit)="saveLocation()">
+                      <div class="mb-2">
+                        <label class="form-label">خط العرض (Latitude)</label>
+                        <input type="number" step="any" class="form-input" formControlName="latitude" (change)="syncMarkerFromInputs()" />
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">خط الطول (Longitude)</label>
+                        <input type="number" step="any" class="form-input" formControlName="longitude" (change)="syncMarkerFromInputs()" />
+                      </div>
+                      <button type="submit" class="btn btn-primary btn-sm w-100" [disabled]="savingLocation()">
+                        {{ savingLocation() ? 'جاري التحديث...' : 'تحديث الإحداثيات' }}
+                      </button>
+                    </form>
+                    @if (mapsUrl()) {
+                      <a [href]="mapsUrl()" target="_blank" rel="noopener" class="btn btn-ghost btn-sm w-100 mt-2">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                        فتح في خرائط جوجل
+                      </a>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (activeTab() === 'doctors') {
+              <div class="card p-3">
+                @if ((clinic()!.doctors?.length ?? 0) === 0) {
+                  <div class="text-center text-muted py-4">لا يوجد أطباء مسجلون في هذه العيادة</div>
+                } @else {
+                  <div class="table-responsive">
+                    <table class="custom-table">
+                      <thead>
+                        <tr>
+                          <th>الطبيب</th>
+                          <th>التخصص</th>
+                          <th>البريد الإلكتروني</th>
+                          <th>الهاتف</th>
+                          <th>الحالة</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (d of clinic()!.doctors ?? []; track d.id) {
+                          <tr>
+                            <td class="fw-semibold">{{ getDoctorName(d) }}</td>
+                            <td>{{ getDoctorSpecialization(d) }}</td>
+                            <td dir="ltr">{{ getDoctorEmail(d) }}</td>
+                            <td dir="ltr">{{ getDoctorPhone(d) }}</td>
+                            <td>
+                              <span class="badge" [class.badge-success]="isDoctorActive(d)" [class.badge-danger]="!isDoctorActive(d)">
+                                {{ isDoctorActive(d) ? 'نشط' : 'موقوف' }}
+                              </span>
+                            </td>
+                            <td>
+                              <a [routerLink]="['/admin/doctors', d.id]" class="btn btn-ghost btn-sm">الملف</a>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (activeTab() === 'staff') {
+              <div class="card p-3">
+                @if ((clinic()!.staff?.length ?? 0) === 0) {
+                  <div class="text-center text-muted py-4">لا يوجد موظفون مسجلون في هذه العيادة</div>
+                } @else {
+                  <div class="table-responsive">
+                    <table class="custom-table">
+                      <thead>
+                        <tr>
+                          <th>الاسم</th>
+                          <th>الدور</th>
+                          <th>البريد الإلكتروني</th>
+                          <th>الهاتف</th>
+                          <th>الحالة</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (s of clinic()!.staff ?? []; track s.id) {
+                          <tr>
+                            <td class="fw-semibold">{{ getStaffName(s) }}</td>
+                            <td>{{ getStaffRole(s) }}</td>
+                            <td dir="ltr">{{ getStaffEmail(s) }}</td>
+                            <td dir="ltr">{{ getStaffPhone(s) }}</td>
+                            <td>
+                              <span class="badge" [class.badge-success]="isStaffActive(s)" [class.badge-danger]="!isStaffActive(s)">
+                                {{ isStaffActive(s) ? 'نشط' : 'موقوف' }}
+                              </span>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (activeTab() === 'ratings') {
+              <div class="card p-3">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <div class="h3 mb-0">{{ (clinic()!.averageRating ?? 0).toFixed(1) }}</div>
+                  <app-star-rating [value]="clinic()!.averageRating ?? 0" />
+                  <span class="text-muted small">({{ clinic()!.totalRatings }} تقييم)</span>
+                </div>
+                @if ((clinic()!.recentRatings?.length ?? 0) === 0) {
+                  <div class="text-center text-muted py-4">لا توجد تقييمات حديثة</div>
+                } @else {
+                  <div class="list-group list-group-flush">
+                    @for (r of clinic()!.recentRatings ?? []; track r.id) {
+                      <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                          <strong>{{ r.userName || 'مستخدم' }}</strong>
+                          <span class="small text-muted">{{ r.createdAt | date: 'shortDate' }}</span>
+                        </div>
+                        <app-star-rating [value]="r.value" />
+                        @if (r.review) {
+                          <p class="mb-0 mt-1 text-muted">{{ r.review }}</p>
+                        }
+                      </div>
                     }
                   </div>
                 }
               </div>
             }
           </div>
-        }
+        </div>
       }
     </div>
   `,
@@ -288,6 +370,52 @@ export class AdminClinicDetailsComponent implements OnInit {
     const c = this.clinic();
     if (!c?.lat || !c?.lng) return '';
     return `https://www.google.com/maps?q=${c.lat},${c.lng}`;
+  }
+
+  getDoctorName(d: any): string {
+    return d?.fullName || d?.name || d?.doctorName || d?.userFullName || '—';
+  }
+
+  getDoctorSpecialization(d: any): string {
+    return (
+      d?.specializationNameAr ||
+      d?.specializationArName ||
+      d?.specializationName ||
+      d?.specializationEnName ||
+      '—'
+    );
+  }
+
+  getDoctorPhone(d: any): string {
+    return d?.phoneNumber || d?.phone || '—';
+  }
+
+  getDoctorEmail(d: any): string {
+    return d?.email || d?.userEmail || '—';
+  }
+
+  isDoctorActive(d: any): boolean {
+    return d?.isActive !== false;
+  }
+
+  getStaffName(s: any): string {
+    return s?.fullName || s?.name || '—';
+  }
+
+  getStaffRole(s: any): string {
+    return s?.role || s?.staffRole || '—';
+  }
+
+  getStaffPhone(s: any): string {
+    return s?.phoneNumber || s?.phone || '—';
+  }
+
+  getStaffEmail(s: any): string {
+    return s?.email || '—';
+  }
+
+  isStaffActive(s: any): boolean {
+    return s?.isActive !== false;
   }
 
   ngOnInit(): void {

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -36,10 +36,18 @@ import {
 
       <div class="card p-3 mb-3">
         <div class="d-flex flex-wrap gap-2 align-items-center">
+          <input
+            type="text"
+            class="form-input w-auto"
+            aria-label="بحث في التخصصات"
+            placeholder="بحث عن تخصص..."
+            [value]="searchQuery()"
+            (input)="onSearchInput($any($event.target).value)"
+          />
           <select class="form-select w-auto" [value]="famousFilter()" (change)="onFamousFilter($any($event.target).value)">
             <option value="">كل التصنيفات</option>
-            <option value="true">تخصصات مشهورة</option>
-            <option value="false">غير مشهورة</option>
+            <option value="true">مميز</option>
+            <option value="false">غير مميز</option>
           </select>
           <select class="form-select w-auto" [value]="activeFilter()" (change)="onActiveFilter($any($event.target).value)">
             <option value="">كل الحالات</option>
@@ -52,7 +60,7 @@ import {
       <div class="card p-3">
         @if (loading()) {
           <div class="text-center text-muted py-4">جاري التحميل...</div>
-        } @else if (items().length === 0) {
+        } @else if (filteredItems().length === 0) {
           <div class="text-center text-muted py-4">لا توجد تخصصات مطابقة</div>
         } @else {
           <div class="table-responsive">
@@ -62,13 +70,14 @@ import {
                   <th>الأيقونة</th>
                   <th>الاسم (عربي)</th>
                   <th>الاسم (إنجليزي)</th>
+                  <th class="desc-col">الوصف</th>
                   <th>مشهور</th>
                   <th>الحالة</th>
                   <th>إجراءات</th>
                 </tr>
               </thead>
               <tbody>
-                @for (item of items(); track item.id) {
+                @for (item of filteredItems(); track item.id) {
                   <tr>
                     <td>
                       @if (resolveIcon(item.iconUrl)) {
@@ -77,16 +86,19 @@ import {
                         <span class="icon-wrapper icon-wrapper--primary"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
                       }
                     </td>
-                    <td class="fw-semibold">{{ item.arName }}</td>
+                    <td class="fw-semibold">
+                      <a [routerLink]="['/admin/specializations', item.id]" class="spec-link">{{ item.arName }}</a>
+                    </td>
                     <td class="text-muted">{{ item.name }}</td>
+                    <td class="text-muted desc-col">{{ item.description || '—' }}</td>
                     <td>
-                      <span class="badge" [class.badge-warning]="item.isFamous" [class.badge-info]="!item.isFamous">
-                        {{ item.isFamous ? 'مشهور' : 'عادي' }}
+                      <span class="badge" [class.badge-success]="item.isFamous" [class.badge-warning]="!item.isFamous">
+                        {{ item.isFamous ? 'مميز' : 'غير مميز' }}
                       </span>
                     </td>
                     <td>
                       <span class="badge" [class.badge-success]="item.isActive" [class.badge-danger]="!item.isActive">
-                        {{ item.isActive ? 'نشط' : 'موقوف' }}
+                        {{ item.isActive ? 'نشط' : 'غير نشط' }}
                       </span>
                     </td>
                     <td>
@@ -146,6 +158,15 @@ import {
                     @if (uploadingIcon()) {
                       <div class="small text-muted mt-1">جاري رفع الأيقونة...</div>
                     }
+                    @if (resolveIcon(uploadedIconName())) {
+                      <div class="d-flex align-items-center gap-2 mt-2">
+                        <img [src]="resolveIcon(uploadedIconName())" alt="معاينة الأيقونة" class="rounded" width="48" height="48" />
+                        <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="clearIcon()">
+                          <i class="bi bi-x-lg" aria-hidden="true"></i>
+                          إزالة
+                        </button>
+                      </div>
+                    }
                   </div>
                   <div class="d-flex gap-4">
                     <label class="form-check">
@@ -192,6 +213,18 @@ export class AdminSpecializationsComponent implements OnInit {
   readonly totalPages = signal<number>(0);
   readonly famousFilter = signal<string>('');
   readonly activeFilter = signal<string>('');
+  readonly searchQuery = signal<string>('');
+
+  readonly filteredItems = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.items();
+    return this.items().filter(
+      (item) =>
+        item.arName.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        (item.description ?? '').toLowerCase().includes(q)
+    );
+  });
 
   readonly showModal = signal<boolean>(false);
   readonly editingItem = signal<SpecializationDto | null>(null);
@@ -212,6 +245,15 @@ export class AdminSpecializationsComponent implements OnInit {
 
   resolveIcon(url?: string | null): string {
     return url ? this.urlResolver.resolve(url) : '';
+  }
+
+  onSearchInput(val: string): void {
+    this.searchQuery.set(val);
+  }
+
+  clearIcon(): void {
+    this.selectedFile.set(null);
+    this.uploadedIconName.set(null);
   }
 
   onFamousFilter(val: string): void {
@@ -321,6 +363,7 @@ export class AdminSpecializationsComponent implements OnInit {
           name: v.name,
           arName: v.arName,
           description: v.description || null,
+          icon: this.selectedFile(),
           currentIcon: this.uploadedIconName(),
           isFamous: v.isFamous,
           isActive: v.isActive,
@@ -332,6 +375,7 @@ export class AdminSpecializationsComponent implements OnInit {
           name: v.name,
           arName: v.arName,
           description: v.description || null,
+          icon: this.selectedFile(),
           isFamous: v.isFamous,
           isActive: v.isActive,
         })

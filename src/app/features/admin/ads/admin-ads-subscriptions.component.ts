@@ -48,14 +48,15 @@ type AdsSubsTab = 'settings' | 'packages' | 'plans' | 'subs';
             class="form-input ads-global-input"
             aria-label="بحث سريع في الاشتراكات والإعلانات"
             placeholder="بحث سريع — اسم الباقة، العيادة، السعر..."
-            [(ngModel)]="globalSearch"
+            [ngModel]="globalSearch()"
+            (ngModelChange)="globalSearch.set($event)"
           />
-          @if (globalSearch.trim()) {
+          @if (globalSearch().trim()) {
             <button
               type="button"
               class="ads-search-clear"
               aria-label="مسح البحث"
-              (click)="globalSearch = ''"
+              (click)="globalSearch.set('')"
             >
               <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
@@ -386,17 +387,17 @@ export class AdminAdsSubscriptionsComponent implements OnInit {
   readonly loading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
 
-  globalSearch = '';
+  readonly globalSearch = signal<string>('');
 
   readonly filteredSettings = computed(() => {
-    const q = this.globalSearch.trim().toLowerCase();
+    const q = this.globalSearch().trim().toLowerCase();
     const list = this.clinicSettings();
     if (!q) return list;
     return list.filter((r) => (r.clinicName || '').toLowerCase().includes(q));
   });
 
   readonly filteredPackages = computed(() => {
-    const q = this.globalSearch.trim().toLowerCase();
+    const q = this.globalSearch().trim().toLowerCase();
     const list = this.packages();
     if (!q) return list;
     return list.filter(
@@ -408,7 +409,7 @@ export class AdminAdsSubscriptionsComponent implements OnInit {
   });
 
   readonly filteredPlans = computed(() => {
-    const q = this.globalSearch.trim().toLowerCase();
+    const q = this.globalSearch().trim().toLowerCase();
     const list = [...this.plans()].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
     if (!q) return list;
     return list.filter(
@@ -420,7 +421,7 @@ export class AdminAdsSubscriptionsComponent implements OnInit {
   });
 
   readonly filteredSubscriptions = computed(() => {
-    const q = this.globalSearch.trim().toLowerCase();
+    const q = this.globalSearch().trim().toLowerCase();
     const list = this.subscriptions();
     if (!q) return list;
     return list.filter(

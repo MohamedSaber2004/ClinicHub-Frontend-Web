@@ -283,14 +283,20 @@ export class DoctorLayoutComponent implements OnInit, OnDestroy {
     this._bellLoading.set(true);
     this.notificationService.getNotifications(1, 10).subscribe({
       next: (page) => {
-        const mapped: BellNotificationItem[] = (page.items ?? []).map((n) => ({
-          id: n.id,
-          title: n.title ?? '',
-          body: n.body ?? '',
-          type: n.type ?? null,
-          createdAt: n.createdAt ?? undefined,
-          isRead: n.isRead,
-        }));
+        const mapped: BellNotificationItem[] = (page.items ?? []).map((n) => {
+          const rec = n as unknown as Record<string, unknown>;
+          return {
+            id: n.id,
+            titleAr: String(rec['titleAr'] ?? rec['TitleAr'] ?? ''),
+            title: String(n.title ?? rec['Title'] ?? ''),
+            bodyAr: String(rec['bodyAr'] ?? rec['BodyAr'] ?? ''),
+            body: String(n.body ?? rec['Body'] ?? ''),
+            message: String(rec['message'] ?? rec['Message'] ?? ''),
+            type: n.type ?? null,
+            createdAt: n.createdAt ?? undefined,
+            isRead: n.isRead,
+          };
+        });
         this._bellItems.set(mapped);
         this._bellLoading.set(false);
         this.refreshUnreadCount();

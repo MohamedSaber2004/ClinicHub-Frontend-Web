@@ -152,6 +152,12 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
+    // Break out of the Paymob payment iframe so the result and dashboard never render nested inside it.
+    if (typeof window !== 'undefined' && window.top && window.top !== window.self) {
+      window.top.location.href = window.location.href;
+      return;
+    }
+
     const qp = this.route.snapshot.queryParamMap;
     this.success.set(qp.get('success') === 'true');
     this.paymentType.set((qp.get('type') ?? 'subscription').toLowerCase());

@@ -3,7 +3,14 @@ import { inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { LoadingService } from '../../shared/services/loading.service';
 
-const SILENT_URL_PATTERNS = ['/notifications/unread-count', '/auth/fcm-token', '/auth/refresh-token'];
+const SILENT_URL_PATTERNS = [
+  '/notifications/unread-count',
+  '/notifications?',
+  '/auth/fcm-token',
+  '/auth/refresh-token',
+  '/auth/profile',
+  '/subscriptions/my',
+];
 
 export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   const isSilent =

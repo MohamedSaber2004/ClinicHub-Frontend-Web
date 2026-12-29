@@ -46,7 +46,11 @@ import { ModalService, PaginationComponent, ToastService } from '../../../shared
                     </span>
                   </div>
                   <div class="small text-muted mb-2">{{ pkg.descriptionAr || pkg.description }}</div>
-                  <div class="fw-semibold mb-2">{{ pkg.price | number }} ج.م · {{ pkg.durationDays }} يوم</div>
+                  <div class="fw-semibold mb-1">{{ pkg.price | number: '1.2-2' }} ج.م · {{ pkg.durationDays }} يوم</div>
+                  <div class="small text-muted mb-2">
+                    الإعلانات: {{ pkg.maxAds > 0 ? pkg.maxAds : 'غير محدود' }} ·
+                    المشاهدات: {{ pkg.maxImpressions > 0 ? (pkg.maxImpressions | number) : 'غير محدود' }}
+                  </div>
                   <div class="d-flex gap-1 mt-auto">
                     <button type="button" class="btn btn-ghost btn-sm" (click)="openPackageEdit(pkg)">تعديل</button>
                     <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="deletePackage(pkg)">حذف</button>
@@ -64,10 +68,10 @@ import { ModalService, PaginationComponent, ToastService } from '../../../shared
           <h2 class="h6 mb-0">الإعلانات</h2>
           <select class="form-select w-auto" [value]="statusFilter()" (change)="onStatusFilter($any($event.target).value)">
             <option value="">كل الحالات</option>
-            <option value="0">قيد الانتظار</option>
+            <option value="0">معلق الدفع</option>
             <option value="1">نشط</option>
             <option value="2">منتهي</option>
-            <option value="3">موقوف</option>
+            <option value="3">معطل</option>
           </select>
         </div>
 
@@ -84,6 +88,7 @@ import { ModalService, PaginationComponent, ToastService } from '../../../shared
                   <th>الباقة</th>
                   <th>المبلغ</th>
                   <th>المدة</th>
+                  <th>الفترة</th>
                   <th>الحالة</th>
                   <th>تاريخ الإنشاء</th>
                   <th>إجراء</th>
@@ -94,13 +99,14 @@ import { ModalService, PaginationComponent, ToastService } from '../../../shared
                   <tr>
                     <td class="fw-semibold">{{ ad.clinicName }}</td>
                     <td>{{ ad.packageNameAr }}</td>
-                    <td>{{ ad.amount | number }} {{ ad.currency }}</td>
+                    <td>{{ ad.amount | number: '1.2-2' }} {{ ad.currency || 'ج.م' }}</td>
                     <td>{{ ad.durationDays }} يوم</td>
-                    <td><span class="badge badge-info">{{ adStatusLabel(ad.status) }}</span></td>
+                    <td class="small">{{ ad.startDate ? (ad.startDate | date: 'shortDate') : '—' }} → {{ ad.endDate ? (ad.endDate | date: 'shortDate') : '—' }}</td>
+                    <td><span class="badge badge--dot" [ngClass]="adStatusClass(ad.status)">{{ adStatusLabel(ad.status) }}</span></td>
                     <td>{{ ad.createdAt | date: 'shortDate' }}</td>
                     <td>
-                      @if (ad.status === 1) {
-                        <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="openDeactivate(ad)">إيقاف</button>
+                      @if (ad.status === 0 || ad.status === 1) {
+                        <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="openDeactivate(ad)">إلغاء</button>
                       }
                     </td>
                   </tr>
@@ -238,11 +244,21 @@ export class AdminAdsComponent implements OnInit {
 
   adStatusLabel(status: number): string {
     switch (status) {
-      case 0: return 'قيد الانتظار';
+      case 0: return 'معلق الدفع';
       case 1: return 'نشط';
       case 2: return 'منتهي';
-      case 3: return 'موقوف';
-      default: return `حالة ${status}`;
+      case 3: return 'معطل';
+      default: return 'غير معروف';
+    }
+  }
+
+  adStatusClass(status: number): string {
+    switch (status) {
+      case 0: return 'badge-warning';
+      case 1: return 'badge-success';
+      case 2: return 'badge-info';
+      case 3: return 'badge-danger';
+      default: return 'badge-info';
     }
   }
 

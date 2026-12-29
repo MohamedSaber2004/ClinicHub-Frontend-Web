@@ -42,11 +42,11 @@ import { UserSubSidebarComponent } from '../../../shared';
                 <tbody>
                   @for (v of user()!.recentVisits; track v.appointmentId) {
                     <tr>
-                      <td>{{ v.appointmentDate | date: 'shortDate' }}</td>
+                      <td>{{ v.appointmentDate | date: 'yyyy-MM-dd' }}</td>
                       <td>{{ v.startTime }}</td>
                       <td class="fw-semibold">{{ v.doctorName }}</td>
                       <td>{{ v.specialty }}</td>
-                      <td><span class="badge badge-info">{{ v.status }}</span></td>
+                      <td><span class="badge" [class]="getStatusClass(v.status)">{{ getStatusLabel(v.status) }}</span></td>
                     </tr>
                   }
                 </tbody>
@@ -80,5 +80,46 @@ export class AdminUserVisitsComponent implements OnInit {
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  getStatusLabel(status: number): string {
+    switch (status) {
+      case 0:
+        return 'معلق';
+      case 1:
+        return 'مؤكد';
+      case 2:
+        return 'ملغي';
+      case 3:
+        return 'مكتمل';
+      case 4:
+        return 'محجوز';
+      case 5:
+        return 'لم يحضر';
+      case 6:
+        return 'مقبول';
+      case 7:
+        return 'مرفوض';
+      default:
+        return '—';
+    }
+  }
+
+  getStatusClass(status: number): string {
+    switch (status) {
+      case 3:
+        return 'badge-success';
+      case 2:
+      case 5:
+      case 7:
+        return 'badge-danger';
+      case 0:
+      case 1:
+      case 4:
+      case 6:
+        return 'badge-info';
+      default:
+        return 'badge-subtle';
+    }
   }
 }

@@ -42,7 +42,7 @@ import {
               (keyup.enter)="applyFilter()"
             />
           </div>
-          <div class="col-md-4">
+          <div class="col-md-3">
             <select class="form-select" [value]="clinicId()" (change)="onClinicChange($any($event.target).value)">
               <option value="">كل العيادات</option>
               @for (c of clinics(); track c.id) {
@@ -51,7 +51,25 @@ import {
             </select>
           </div>
           <div class="col-md-2">
+            <select class="form-select" [value]="selectedUserType()" (change)="onUserTypeChange($any($event.target).value)">
+              <option value="">جميع الأدوار</option>
+              <option [value]="UserType.Doctor">طبيب</option>
+              <option [value]="UserType.ClinicOwner">مدير عيادة</option>
+            </select>
+          </div>
+          <div class="col-md-1 d-flex align-items-center">
             <button type="button" class="btn btn-primary btn-sm w-100" (click)="applyFilter()">بحث</button>
+          </div>
+          <div class="col-12">
+            <label class="form-check form-check-inline mb-0">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                [checked]="isUnassigned()"
+                (change)="onUnassignedChange($any($event.target).checked)"
+              />
+              <span class="form-check-label">غير منتسبين لعيادة</span>
+            </label>
           </div>
         </div>
       </div>
@@ -69,6 +87,8 @@ import {
                   <th>الطبيب</th>
                   <th>البريد الإلكتروني</th>
                   <th>الهاتف</th>
+                  <th>الدور</th>
+                  <th>تاريخ التسجيل</th>
                   <th>الحالة</th>
                   <th>إجراءات</th>
                 </tr>
@@ -76,9 +96,21 @@ import {
               <tbody>
                 @for (d of doctors(); track d.id) {
                   <tr>
-                    <td class="fw-semibold">{{ d.fullName }}</td>
-                    <td>{{ d.email || '—' }}</td>
-                    <td>{{ d.phoneNumber || '—' }}</td>
+                    <td class="fw-semibold">{{ getName(d) }}</td>
+                    <td>{{ getEmail(d) }}</td>
+                    <td>{{ getPhone(d) }}</td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        @if (getRoles(d).length > 0) {
+                          @for (r of getRoles(d); track r) {
+                            <span class="badge badge-info">{{ roleLabel(r) }}</span>
+                          }
+                        } @else {
+                          <span class="badge badge-info">طبيب</span>
+                        }
+                      </div>
+                    </td>
+                    <td>{{ getCreatedAt(d) ? (getCreatedAt(d) | date: 'yyyy-MM-dd') : '—' }}</td>
                     <td>
                       <span class="badge" [class.badge-success]="d.isActive !== false" [class.badge-danger]="d.isActive === false">
                         {{ d.isActive !== false ? 'نشط' : 'موقوف' }}
@@ -86,7 +118,7 @@ import {
                     </td>
                     <td>
                       <div class="d-flex gap-1">
-                        <a [routerLink]="['/admin/doctors', d.id]" class="btn btn-ghost btn-sm" title="الملف">
+                        <a [routerLink]="['/admin/doctors', d.id || d.userId]" class="btn btn-ghost btn-sm" title="الملف">
                           <i class="bi bi-eye" aria-hidden="true"></i>
                         </a>
                         <button type="button" class="btn btn-ghost btn-sm" (click)="openPassword(d)" title="تغيير كلمة المرور">
@@ -118,7 +150,7 @@ import {
           <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content modal-content-custom">
               <div class="modal-header">
-                <h2 class="modal-title h5 mb-0">تغيير كلمة مرور: {{ passwordTarget()!.fullName }}</h2>
+                <h2 class="modal-title h5 mb-0">تغيير كلمة مرور: {{ getName(passwordTarget()!) }}</h2>
                 <button type="button" class="btn-close" aria-label="إغلاق" (click)="passwordTarget.set(null)"></button>
               </div>
               <form [formGroup]="passwordForm" (ngSubmit)="submitPassword()">
@@ -159,8 +191,12 @@ export class AdminDoctorsComponent implements OnInit {
   readonly saving = signal<boolean>(false);
   readonly passwordTarget = signal<DoctorDto | null>(null);
 
+  readonly UserType = UserType;
+
   readonly searchTerm = signal<string>('');
   readonly clinicId = signal<string>('');
+  readonly selectedUserType = signal<string>('');
+  readonly isUnassigned = signal<boolean>(false);
   readonly pageNumber = signal<number>(1);
   readonly pageSize = signal<number>(20);
   readonly totalCount = signal<number>(0);
@@ -184,6 +220,16 @@ export class AdminDoctorsComponent implements OnInit {
     this.applyFilter();
   }
 
+  onUserTypeChange(val: string): void {
+    this.selectedUserType.set(val);
+    this.applyFilter();
+  }
+
+  onUnassignedChange(checked: boolean): void {
+    this.isUnassigned.set(checked);
+    this.applyFilter();
+  }
+
   applyFilter(): void {
     this.pageNumber.set(1);
     this.load();
@@ -194,16 +240,63 @@ export class AdminDoctorsComponent implements OnInit {
     this.load();
   }
 
+  getName(d: DoctorDto): string {
+    const raw = d as unknown as Record<string, unknown>;
+    return (raw['fullName'] as string) || (raw['userName'] as string) || '—';
+  }
+
+  getEmail(d: DoctorDto): string {
+    const raw = d as unknown as Record<string, unknown>;
+    return (raw['email'] as string) || (raw['userEmail'] as string) || '—';
+  }
+
+  getPhone(d: DoctorDto): string {
+    const raw = d as unknown as Record<string, unknown>;
+    return (raw['phoneNumber'] as string) || (raw['userPhoneNumber'] as string) || '—';
+  }
+
+  getCreatedAt(d: DoctorDto): string {
+    const raw = d as unknown as Record<string, unknown>;
+    return (raw['createdAt'] as string) || '';
+  }
+
+  getRoles(d: DoctorDto): number[] {
+    const raw = d as unknown as Record<string, unknown>;
+    return Array.isArray(raw['roles']) ? (raw['roles'] as number[]) : [];
+  }
+
+  roleLabel(role: number): string {
+    switch (role) {
+      case UserType.Doctor:
+        return 'طبيب';
+      case UserType.ClinicOwner:
+        return 'مدير عيادة';
+      case UserType.Staff:
+        return 'موظف';
+      case UserType.SuperAdmin:
+        return 'مدير النظام';
+      default:
+        return 'مريض';
+    }
+  }
+
   load(): void {
     this.loading.set(true);
+    const userTypes = this.selectedUserType()
+      ? [Number(this.selectedUserType())]
+      : [UserType.Doctor];
+    const query: Record<string, unknown> = {
+      pageNumber: this.pageNumber(),
+      pageSize: this.pageSize(),
+      searchTerm: this.searchTerm().trim() || null,
+      clinicId: this.clinicId() || null,
+      userTypes,
+    };
+    if (this.isUnassigned()) {
+      query['isUnassigned'] = true;
+    }
     this.adminApi
-      .getDoctors({
-        pageNumber: this.pageNumber(),
-        pageSize: this.pageSize(),
-        searchTerm: this.searchTerm().trim() || null,
-        clinicId: this.clinicId() || null,
-        userTypes: [UserType.Doctor],
-      })
+      .getDoctors(query as Parameters<AdminApiService['getDoctors']>[0])
       .subscribe({
         next: (res) => {
           this.doctors.set(res.items);
@@ -232,7 +325,8 @@ export class AdminDoctorsComponent implements OnInit {
       return;
     }
     this.saving.set(true);
-    this.adminApi.changeDoctorPassword(target.id, newPassword, confirmPassword).subscribe({
+    const targetUserId = target.userId || target.id;
+    this.adminApi.changeDoctorPassword(targetUserId, newPassword, confirmPassword).subscribe({
       next: () => {
         this.toast.success('تم تغيير كلمة المرور بنجاح');
         this.saving.set(false);
@@ -246,9 +340,9 @@ export class AdminDoctorsComponent implements OnInit {
   }
 
   async confirmDelete(d: DoctorDto): Promise<void> {
-    const ok = await this.modal.confirm(`هل أنت متأكد من حذف الطبيب «${d.fullName}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من حذف الطبيب «${this.getName(d)}»؟`);
     if (!ok) return;
-    this.adminApi.deleteDoctor(d.id).subscribe({
+    this.adminApi.deleteDoctor(d.id || d.userId || '').subscribe({
       next: () => {
         this.toast.success('تم حذف الطبيب بنجاح');
         this.load();

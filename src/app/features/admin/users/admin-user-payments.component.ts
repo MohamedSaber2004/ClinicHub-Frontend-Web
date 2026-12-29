@@ -42,15 +42,15 @@ import { UserSubSidebarComponent } from '../../../shared';
                 <tbody>
                   @for (p of user()!.payments; track p.paymentId) {
                     <tr>
-                      <td class="fw-semibold">{{ p.amount | number }} {{ p.currency }}</td>
-                      <td>{{ p.type === 0 ? 'موعد' : p.type === 1 ? 'اشتراك' : 'إعلان' }}</td>
-                      <td>{{ p.method === 0 ? 'نقدي' : 'Paymob' }}</td>
+                      <td class="fw-semibold">{{ p.amount | number: '1.2-2' }} {{ p.currency || 'ج.م' }}</td>
+                      <td><span class="badge badge-subtle">{{ getTypeLabel(p.type) }}</span></td>
+                      <td>{{ getMethodLabel(p.method) }}</td>
                       <td>
-                        <span class="badge" [class.badge-success]="p.status === 1" [class.badge-warning]="p.status === 0" [class.badge-danger]="p.status === 2">
-                          {{ p.status === 1 ? 'ناجح' : p.status === 2 ? 'فاشل' : p.status === 3 ? 'مسترد' : 'معلق' }}
+                        <span class="badge" [class]="getStatusClass(p.status)">
+                          {{ getStatusLabel(p.status) }}
                         </span>
                       </td>
-                      <td>{{ p.createdAt | date: 'shortDate' }}</td>
+                      <td>{{ p.createdAt | date: 'yyyy-MM-dd' }}</td>
                     </tr>
                   }
                 </tbody>
@@ -84,5 +84,59 @@ export class AdminUserPaymentsComponent implements OnInit {
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  getTypeLabel(type: number): string {
+    switch (type) {
+      case 0:
+        return 'اشتراك';
+      case 1:
+        return 'موعد';
+      case 2:
+        return 'إعلان';
+      default:
+        return '—';
+    }
+  }
+
+  getMethodLabel(method: number): string {
+    switch (method) {
+      case 0:
+        return 'نقدي';
+      case 1:
+        return 'محفظة إلكترونية';
+      case 2:
+        return 'بطاقة ائتمانية';
+      default:
+        return '—';
+    }
+  }
+
+  getStatusLabel(status: number): string {
+    switch (status) {
+      case 0:
+        return 'معلق';
+      case 1:
+        return 'مدفوع';
+      case 2:
+        return 'فاشل';
+      case 3:
+        return 'مسترجع';
+      default:
+        return '—';
+    }
+  }
+
+  getStatusClass(status: number): string {
+    switch (status) {
+      case 1:
+        return 'badge-success';
+      case 2:
+        return 'badge-danger';
+      case 0:
+        return 'badge-warning';
+      default:
+        return 'badge-info';
+    }
   }
 }
