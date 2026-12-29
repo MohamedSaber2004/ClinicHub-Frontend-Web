@@ -972,7 +972,51 @@
    and the subscription callout stacks its action.
    ============================================================ */
 
+/* ============================================================
+   Responsive spacing & padding — tablet (<= 991px),
+   phablet (<= 768px), and mobile (<= 576px)
+   ============================================================ */
+
+@media (max-width: 991px) {
+    .top-header {
+        padding-inline: var(--space-4);
+    }
+
+    .content-body {
+        padding: var(--space-5);
+    }
+}
+
 @media (max-width: 768px) {
+    .top-header {
+        padding-inline: var(--space-3);
+        gap: var(--space-2);
+    }
+
+    .content-body {
+        padding: var(--space-4);
+    }
+
+    .stat-card {
+        padding: var(--space-4);
+    }
+
+    .table-card-header {
+        padding-inline: var(--space-4);
+        height: auto;
+        min-height: 48px;
+        padding-block: var(--space-2);
+    }
+
+    .custom-table thead th,
+    .custom-table td {
+        padding: 10px var(--space-3);
+    }
+
+    .empty-state {
+        padding: var(--space-8) var(--space-4);
+    }
+
     .pagination-summary-pages,
     .pagination-summary-dot {
         display: none;
@@ -987,5 +1031,25 @@
         grid-column: 1 / -1;
         justify-self: stretch;
         justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .content-body {
+        padding: var(--space-3);
+    }
+
+    .stats-grid {
+        gap: var(--space-3);
+        margin-bottom: var(--space-4);
+    }
+
+    .stat-card {
+        padding: var(--space-3);
+    }
+
+    .subscription-banner {
+        padding: var(--space-3) var(--space-4);
+        gap: var(--space-2);
     }
 }

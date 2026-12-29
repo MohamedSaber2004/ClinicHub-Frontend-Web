@@ -1129,6 +1129,16 @@
 }
 
 @media (max-width: 768px) {
+  .cm-card,
+  .cm-plan-card,
+  .cm-package-card,
+  .cm-preview-wrap,
+  .cm-detail-head,
+  .cm-detail-body,
+  .cm-detail-foot {
+    padding: var(--space-4);
+  }
+
   .cm-withdraw-panel {
     padding: var(--space-4);
   }
@@ -1138,7 +1148,7 @@
   }
 
   .cm-frame-body {
-    min-height: 480px;
+    min-height: 360px;
   }
 
   .cm-form-actions {
@@ -1148,6 +1158,26 @@
 
   .cm-form-actions .unsaved-badge {
     margin-inline-end: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .cm-package-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cm-plan-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cm-period-segmented .segmented-item {
+    padding-inline: var(--space-2);
+  }
+
+  .cm-form-foot {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 

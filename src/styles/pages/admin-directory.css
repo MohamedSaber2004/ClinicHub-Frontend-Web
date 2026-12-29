@@ -1400,7 +1400,7 @@
 
 /* ---------- 9 · Responsive — only where the frame really needs it ---------- */
 
-@media (max-width: 768px) {
+@media (max-width: 991px) {
     .verification-layout {
         flex-direction: column;
         height: auto;
@@ -1409,7 +1409,9 @@
     .verification-list-column {
         width: 100%;
     }
+}
 
+@media (max-width: 768px) {
     .clinic-detail-header.ad-hero .cdh-actions,
     .ad-hero .cdh-actions {
         margin-inline-start: 0;
@@ -1431,10 +1433,32 @@
         margin-inline-start: 0;
         width: 100%;
         justify-content: flex-end;
+        flex-wrap: wrap;
     }
 
     .ad-verify-actions .btn,
     .ad-hero .cdh-actions .btn {
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 576px) {
+    .ad-profile-hero {
+        padding: var(--space-4);
+        gap: var(--space-3);
+    }
+
+    .ad-schedule-row {
+        flex-wrap: wrap;
+        padding: var(--space-3);
+        gap: var(--space-2);
+    }
+
+    .ad-filter-actions {
+        justify-content: stretch;
+    }
+
+    .ad-filter-actions .btn {
         flex: 1 1 auto;
     }
 }

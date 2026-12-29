@@ -1572,9 +1572,31 @@
 }
 
 @media (max-width: 640px) {
+  .ds-panel,
+  .ds-form-card,
+  .ds-queue-hero,
+  .ds-now-serving {
+    padding: var(--space-4);
+  }
+
+  .ds-table-head {
+    padding: var(--space-3) var(--space-4);
+  }
+
   .ds-filter,
   .ds-chips {
     padding-inline: var(--space-4);
+  }
+
+  .ds-filter-search {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ds-filter-dates {
+    flex-wrap: wrap;
+    width: 100%;
   }
 
   .ds-queue-row {

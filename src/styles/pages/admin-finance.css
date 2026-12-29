@@ -1158,6 +1158,7 @@
 
     .af-range .form-input {
         flex: 1 1 0;
+        min-width: 0;
     }
 
     .af-split {
@@ -1221,6 +1222,23 @@
 
     .af-user-aside {
         margin-inline-start: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    .af-range .form-input {
+        flex: 1 1 100%;
+    }
+
+    .af-detail-head,
+    .af-detail-panel,
+    .af-panel-body,
+    .af-user-head {
+        padding: var(--space-3);
+    }
+
+    .af-plan-head {
+        padding: var(--space-4) var(--space-3) var(--space-3);
     }
 }
 
