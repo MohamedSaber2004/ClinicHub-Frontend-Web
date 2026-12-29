@@ -9,7 +9,10 @@ import {
 } from '../../../core/utils/google-maps-loader';
 import { environment } from '../../../../environments/environment';
 import { AdminApiService } from '../services/admin-api.service';
-import type { ClinicDetailsDto } from '../../../core/models';
+import { AttachmentService } from '../../../core/services/attachment.service';
+import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
+import { SpecializationService } from '../../../core/services/specialization.service';
+import { MediaType, type ClinicDetailsDto, type SpecializationDto } from '../../../core/models';
 import {
   ImageFallbackDirective,
   ModalService,
@@ -41,7 +44,7 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
         <div class="clinic-detail-header ad-hero">
           <div class="cdh-image">
             <img
-              [src]="clinic()!.imageUrl || clinic()!.logo || '/img/clinic-placeholder.svg'"
+              [src]="resolveLogo(clinic()!.imageUrl || clinic()!.logo) || '/img/clinic-placeholder.svg'"
               [alt]="clinic()!.nameAr || clinic()!.name"
               appFallback="clinic"
             />
@@ -90,6 +93,10 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
               <i class="bi bi-arrow-right" aria-hidden="true"></i>
               العودة للعيادات
             </a>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="openEditModal()">
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+              تعديل البيانات
+            </button>
             <button
               type="button"
               class="btn btn-sm"
@@ -338,12 +345,90 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
           </div>
         </div>
       }
+
+      @if (showEditModal() && clinic()) {
+        <div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="editClinicTitle">
+          <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content modal-content-custom">
+              <div class="modal-header">
+                <h2 id="editClinicTitle" class="modal-title h5 mb-0">تعديل بيانات العيادة</h2>
+                <button type="button" class="btn-close" aria-label="إغلاق" (click)="closeEditModal()"></button>
+              </div>
+              <form [formGroup]="editForm" (ngSubmit)="saveClinicDetails()">
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" for="editNameAr">الاسم بالعربية</label>
+                      <input id="editNameAr" type="text" class="form-input" formControlName="nameAr" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="editName">الاسم بالإنجليزية</label>
+                      <input id="editName" type="text" class="form-input" formControlName="name" dir="ltr" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="editSpec">التخصص</label>
+                      <select id="editSpec" class="form-select" formControlName="specializationId">
+                        <option value="">— اختر التخصص —</option>
+                        @for (s of specializations(); track s.id) {
+                          <option [value]="s.id">{{ s.arName || s.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="editPhone">رقم الهاتف</label>
+                      <input id="editPhone" type="tel" class="form-input" formControlName="phone" dir="ltr" />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label" for="editLogo">صورة العيادة</label>
+                      <input id="editLogo" type="file" class="form-control" accept="image/*" (change)="onLogoSelected($event)" />
+                      @if (uploadingLogo()) {
+                        <div class="small text-muted mt-1">جاري رفع الصورة...</div>
+                      }
+                      @if (resolveLogo(uploadedLogoName())) {
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                          <img [src]="resolveLogo(uploadedLogoName())" alt="معاينة صورة العيادة" class="rounded" width="56" height="56" appFallback="clinic" />
+                          <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="clearLogo()">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            إزالة
+                          </button>
+                        </div>
+                      }
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label" for="editEmail">البريد الإلكتروني</label>
+                      <input id="editEmail" type="email" class="form-input" formControlName="email" dir="ltr" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="editAddressAr">العنوان بالعربية</label>
+                      <input id="editAddressAr" type="text" class="form-input" formControlName="addressAr" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="editAddress">العنوان بالإنجليزية</label>
+                      <input id="editAddress" type="text" class="form-input" formControlName="address" dir="ltr" />
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-ghost" (click)="closeEditModal()">إلغاء</button>
+                  <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid || savingDetails() || uploadingLogo()">
+                    {{ savingDetails() ? 'جاري الحفظ...' : 'حفظ التعديلات' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+      }
     </div>
   `,
 })
 export class AdminClinicDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly adminApi = inject(AdminApiService);
+  private readonly attachmentService = inject(AttachmentService);
+  private readonly urlResolver = inject(AttachmentUrlResolverService);
+  private readonly specService = inject(SpecializationService);
   private readonly modal = inject(ModalService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
@@ -360,14 +445,29 @@ export class AdminClinicDetailsComponent implements OnInit {
   }
 
   readonly clinic = signal<ClinicDetailsDto | null>(null);
+  readonly specializations = signal<SpecializationDto[]>([]);
   readonly loading = signal<boolean>(true);
   readonly savingLocation = signal<boolean>(false);
+  readonly savingDetails = signal<boolean>(false);
+  readonly uploadingLogo = signal<boolean>(false);
+  readonly uploadedLogoName = signal<string | null>(null);
+  readonly showEditModal = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
   readonly activeTab = signal<ClinicTab>('overview');
 
   readonly locationForm = this.fb.group({
     latitude: [0, Validators.required],
     longitude: [0, Validators.required],
+  });
+
+  readonly editForm = this.fb.nonNullable.group({
+    nameAr: [''],
+    name: ['', Validators.required],
+    specializationId: [''],
+    phone: [''],
+    email: ['', [Validators.email]],
+    addressAr: [''],
+    address: [''],
   });
 
   mapsUrl(): string {
@@ -424,6 +524,92 @@ export class AdminClinicDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.specService.getActive().subscribe({
+      next: (list) => this.specializations.set(list ?? []),
+      error: () => {},
+    });
+  }
+
+  resolveLogo(url?: string | null): string {
+    return url ? this.urlResolver.resolve(url) : '';
+  }
+
+  onLogoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadingLogo.set(true);
+    this.attachmentService
+      .uploadAttachment({ file, place: 5, fileType: MediaType.Image })
+      .subscribe({
+        next: (fileName) => {
+          this.uploadedLogoName.set(fileName);
+          this.uploadingLogo.set(false);
+        },
+        error: (err) => {
+          this.toast.error(err?.message || 'فشل رفع صورة العيادة');
+          this.uploadingLogo.set(false);
+        },
+      });
+  }
+
+  clearLogo(): void {
+    this.uploadedLogoName.set(null);
+  }
+
+  openEditModal(): void {
+    const c = this.clinic();
+    if (!c) return;
+    this.uploadedLogoName.set(c.logo || c.imageUrl || null);
+    this.editForm.reset({
+      nameAr: c.nameAr ?? '',
+      name: c.name ?? '',
+      specializationId: c.specializationId ?? '',
+      phone: c.phone ?? '',
+      email: c.email ?? '',
+      addressAr: c.addressAr ?? '',
+      address: c.address ?? '',
+    });
+    this.showEditModal.set(true);
+  }
+
+  closeEditModal(): void {
+    this.showEditModal.set(false);
+  }
+
+  saveClinicDetails(): void {
+    const c = this.clinic();
+    if (!c || this.editForm.invalid) return;
+    this.savingDetails.set(true);
+    const v = this.editForm.getRawValue();
+    const loc = this.locationForm.getRawValue();
+
+    this.adminApi
+      .updateClinic(c.id, {
+        id: c.id,
+        name: v.name.trim(),
+        nameAr: v.nameAr.trim() || v.name.trim(),
+        email: v.email.trim(),
+        phone: v.phone.trim(),
+        address: v.address.trim(),
+        addressAr: v.addressAr.trim(),
+        specializationId: v.specializationId || c.specializationId,
+        logo: this.uploadedLogoName() ?? null,
+        latitude: Number(loc.latitude ?? c.lat ?? 0),
+        longitude: Number(loc.longitude ?? c.lng ?? 0),
+      })
+      .subscribe({
+        next: () => {
+          this.toast.success('تم تحديث بيانات العيادة بنجاح');
+          this.savingDetails.set(false);
+          this.showEditModal.set(false);
+          this.load();
+        },
+        error: (err) => {
+          this.toast.error(err?.message || 'تعذر تحديث بيانات العيادة');
+          this.savingDetails.set(false);
+        },
+      });
   }
 
   setTab(tab: ClinicTab): void {

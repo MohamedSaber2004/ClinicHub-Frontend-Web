@@ -11,6 +11,7 @@ import { environment } from '../../../../environments/environment';
 import { AdminApiService } from '../services/admin-api.service';
 import { SpecializationService } from '../../../core/services/specialization.service';
 import { AttachmentService } from '../../../core/services/attachment.service';
+import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import {
   ClinicStatus,
   MediaType,
@@ -95,7 +96,7 @@ import {
                     <td>
                       <div class="d-flex align-items-center gap-2">
                         <img
-                          [src]="c.imageUrl || c.logo || '/img/clinic-placeholder.svg'"
+                          [src]="resolveImage(c.imageUrl || c.logo) || '/img/clinic-placeholder.svg'"
                           [alt]="c.nameAr || c.name"
                           appFallback="clinic"
                           class="rounded"
@@ -247,6 +248,11 @@ export class AdminClinicsComponent implements OnInit {
   private readonly adminApi = inject(AdminApiService);
   private readonly specService = inject(SpecializationService);
   private readonly attachmentService = inject(AttachmentService);
+  private readonly urlResolver = inject(AttachmentUrlResolverService);
+
+  resolveImage(url?: string | null): string {
+    return url ? this.urlResolver.resolve(url) : '';
+  }
   private readonly modal = inject(ModalService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);

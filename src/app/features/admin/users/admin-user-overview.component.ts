@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { AdminApiService } from '../services/admin-api.service';
+import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import type { AdminUserOverviewDto } from '../../../core/models';
 import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared';
 
@@ -29,7 +30,7 @@ import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared
           <div class="card p-4 mb-3">
             <div class="d-flex align-items-center gap-3 mb-4">
               <img
-                [src]="user()!.imageUrl || user()!.image || '/img/avatar-placeholder.svg'"
+                [src]="resolveImage(user()!.imageUrl || user()!.image) || '/img/avatar-placeholder.svg'"
                 [alt]="user()!.fullName"
                 appFallback="avatar"
                 class="rounded-circle"
@@ -93,6 +94,11 @@ import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared
 export class AdminUserOverviewComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly adminApi = inject(AdminApiService);
+  private readonly urlResolver = inject(AttachmentUrlResolverService);
+
+  resolveImage(url?: string | null): string {
+    return url ? this.urlResolver.resolve(url) : '';
+  }
 
   readonly userId = signal<string>('');
   readonly user = signal<AdminUserOverviewDto | null>(null);

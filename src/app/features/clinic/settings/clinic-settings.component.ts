@@ -16,15 +16,18 @@ import {
 } from '../../../core/utils/google-maps-loader';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
-import type { ClinicDetailsDto, SpecializationDto } from '../../../core/models';
+import { MediaType, type ClinicDetailsDto, type SpecializationDto } from '../../../core/models';
+import { AttachmentService } from '../../../core/services/attachment.service';
+import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import { SpecializationService } from '../../../core/services/specialization.service';
+import { ImageFallbackDirective } from '../../../shared';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ClinicApiService } from '../services/clinic-api.service';
 
 @Component({
   selector: 'app-clinic-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, DecimalPipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, DecimalPipe, ImageFallbackDirective],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -91,6 +94,22 @@ import { ClinicApiService } from '../services/clinic-api.service';
               <div class="form-group co-field--12">
                 <label class="form-label" for="settingsDesc">الوصف</label>
                 <textarea id="settingsDesc" class="form-input form-textarea" rows="3" formControlName="description"></textarea>
+              </div>
+              <div class="form-group co-field--12">
+                <label class="form-label" for="settingsLogo">صورة العيادة</label>
+                <input id="settingsLogo" type="file" class="form-control" accept="image/*" (change)="onLogoSelected($event)" />
+                @if (uploadingLogo()) {
+                  <div class="form-hint mt-1">جاري رفع الصورة...</div>
+                }
+                @if (resolveLogo(uploadedLogoName())) {
+                  <div class="d-flex align-items-center gap-2 mt-2">
+                    <img [src]="resolveLogo(uploadedLogoName())" alt="معاينة صورة العيادة" class="rounded" width="64" height="64" appFallback="clinic" />
+                    <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="clearLogo()">
+                      <i class="bi bi-x-lg" aria-hidden="true"></i>
+                      إزالة
+                    </button>
+                  </div>
+                }
               </div>
             </div>
           </div>
@@ -220,6 +239,8 @@ import { ClinicApiService } from '../services/clinic-api.service';
 export class ClinicSettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly clinicApi = inject(ClinicApiService);
+  private readonly attachmentService = inject(AttachmentService);
+  private readonly urlResolver = inject(AttachmentUrlResolverService);
   private readonly specService = inject(SpecializationService);
   private readonly authService = inject(AuthService);
   private readonly modalService = inject(ModalService);
@@ -229,6 +250,10 @@ export class ClinicSettingsComponent implements OnInit {
   readonly hasMapKey = Boolean((environment.googleMapsApiKey ?? '').trim());
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly uploadingLogo = signal(false);
+  readonly uploadedLogoName = signal<string | null>(null);
+  private logoChanged = false;
+  private clinicDetails: ClinicDetailsDto | null = null;
   readonly errorMessage = signal<string | null>(null);
   readonly specializations = signal<SpecializationDto[]>([]);
   readonly responsibleDoctor = signal('');
@@ -264,6 +289,10 @@ export class ClinicSettingsComponent implements OnInit {
     if (clinicId) {
       this.clinicApi.getClinicDetails(clinicId).subscribe({
         next: (d: ClinicDetailsDto) => {
+          this.clinicDetails = d;
+          if (!this.logoChanged) {
+            this.uploadedLogoName.set(d.logo || d.imageUrl || null);
+          }
           const formatted = this.formatWorkingDays(d.workingDays);
           if (formatted) {
             this.workingHoursDisplay.set(formatted);
@@ -446,6 +475,35 @@ export class ClinicSettingsComponent implements OnInit {
     );
   }
 
+  resolveLogo(url?: string | null): string {
+    return url ? this.urlResolver.resolve(url) : '';
+  }
+
+  onLogoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.uploadingLogo.set(true);
+    this.attachmentService
+      .uploadAttachment({ file, place: 5, fileType: MediaType.Image })
+      .subscribe({
+        next: (fileName) => {
+          this.uploadedLogoName.set(fileName);
+          this.logoChanged = true;
+          this.uploadingLogo.set(false);
+        },
+        error: (err) => {
+          this.modalService.error(err?.message || 'فشل رفع صورة العيادة');
+          this.uploadingLogo.set(false);
+        },
+      });
+  }
+
+  clearLogo(): void {
+    this.uploadedLogoName.set(null);
+    this.logoChanged = true;
+  }
+
   saveSettings(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -474,6 +532,36 @@ export class ClinicSettingsComponent implements OnInit {
       })
       .subscribe({
         next: () => {
+          const clinicId = this.authService.clinicId();
+          const details = this.clinicDetails;
+          if (this.logoChanged && clinicId && details) {
+            this.clinicApi
+              .updateClinic(clinicId, {
+                id: clinicId,
+                name: raw.name.trim() || details.name,
+                nameAr: details.nameAr,
+                email: details.email || '',
+                phone: raw.phone.trim() || details.phone,
+                address: details.address,
+                addressAr: details.addressAr,
+                specializationId: raw.specializationId || details.specializationId,
+                logo: this.uploadedLogoName() ?? null,
+                latitude: Number(raw.latitude) || details.lat || 0,
+                longitude: Number(raw.longitude) || details.lng || 0,
+              })
+              .subscribe({
+                next: () => {
+                  this.logoChanged = false;
+                  this.saving.set(false);
+                  this.modalService.success('تم حفظ إعدادات وصورة العيادة بنجاح.');
+                },
+                error: (err: Error) => {
+                  this.saving.set(false);
+                  this.modalService.error(err.message || 'تم حفظ الإعدادات لكن تعذر تحديث صورة العيادة.');
+                },
+              });
+            return;
+          }
           this.saving.set(false);
           this.modalService.success('تم حفظ إعدادات العيادة بنجاح.');
         },

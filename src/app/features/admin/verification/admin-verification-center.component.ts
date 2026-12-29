@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserVerificationService } from '../../../core/services/user-verification.service';
+import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import type { UserVerificationDto } from '../../../core/models';
 import {
   ImageFallbackDirective,
@@ -55,7 +56,7 @@ import {
                   <div class="d-flex justify-content-between align-items-start mb-3">
                     <div class="d-flex align-items-center gap-2">
                       <img
-                        [src]="req.doctorImage || '/img/avatar-placeholder.svg'"
+                        [src]="resolveImage(req.doctorImage) || '/img/avatar-placeholder.svg'"
                         [alt]="req.userFullName"
                         appFallback="avatar"
                         class="rounded-circle"
@@ -149,6 +150,11 @@ import {
 })
 export class AdminVerificationCenterComponent implements OnInit {
   private readonly verificationService = inject(UserVerificationService);
+  private readonly urlResolver = inject(AttachmentUrlResolverService);
+
+  resolveImage(url?: string | null): string {
+    return url ? this.urlResolver.resolve(url) : '';
+  }
   private readonly modal = inject(ModalService);
   private readonly toast = inject(ToastService);
 
