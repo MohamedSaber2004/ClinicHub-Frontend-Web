@@ -3,6 +3,7 @@ import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { ClinicOperationalReportDto, DoctorDto } from '../../../core/models';
+import { ModalService } from '../../../shared/services/modal.service';
 import { ClinicApiService } from '../services/clinic-api.service';
 
 @Component({
@@ -233,6 +234,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 export class ClinicReportsComponent implements OnInit {
   private readonly clinicApi = inject(ClinicApiService);
   private readonly authService = inject(AuthService);
+  private readonly modalService = inject(ModalService);
 
   readonly periods = [
     { key: 'today', label: 'اليوم', icon: 'bi-calendar-event' },
@@ -290,7 +292,9 @@ export class ClinicReportsComponent implements OnInit {
           this.loading.set(false);
         },
         error: (err: Error) => {
-          this.errorMessage.set(err.message || 'تعذر تحميل التقرير التشغيلي');
+          const msg = err.message || 'تعذر تحميل التقرير التشغيلي';
+          this.errorMessage.set(msg);
+          this.modalService.error(msg);
           this.loading.set(false);
         },
       });

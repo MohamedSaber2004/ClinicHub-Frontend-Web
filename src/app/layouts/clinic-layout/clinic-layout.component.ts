@@ -449,8 +449,7 @@ export class ClinicLayoutComponent implements OnInit, OnDestroy {
     if (override != null) return override;
     return (
       this.authService.hasActivePlan() &&
-      (this.authService.hasFeature(PlanFeature.AdvancedReports) ||
-        this.authService.hasRole(UserRole.ClinicOwner, UserRole.ClinicManager))
+      this.authService.hasFeature(PlanFeature.AdvancedReports)
     );
   });
   readonly effectiveCanShowMarketing = computed(() => {
