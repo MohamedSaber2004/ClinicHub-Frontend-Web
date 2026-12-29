@@ -1,0 +1,67 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+@Component({
+  selector: 'app-registration-submitted',
+  standalone: true,
+  imports: [RouterLink],
+  template: `
+    <section class="submitted-section">
+      <div class="container">
+        <div class="submitted-card">
+          <div class="ticket-perf ticket-perf--card-top"></div>
+          <div class="submitted-icon-circle">
+            <i class="bi bi-check2" aria-hidden="true"></i>
+          </div>
+          <h1 class="text-h1">تم استلام طلبك بنجاح</h1>
+          <p class="submitted-desc">
+            شكراً لتقديم طلب الاشتراك في منصة Doctory. سيتم مراجعة بياناتك والمستندات المرفقة من قبل فريقنا خلال 24-48 ساعة.
+          </p>
+          <div class="submitted-steps">
+            <div class="submitted-step">
+              <div class="submitted-step-icon submitted-step-active">
+                <i class="bi bi-check2" aria-hidden="true"></i>
+              </div>
+              <div class="submitted-step-content">
+                <h4>تقديم الطلب</h4>
+                <p>تم تقديم بيانات العيادة والمستندات بنجاح</p>
+              </div>
+            </div>
+            <div class="submitted-step">
+              <div class="submitted-step-icon submitted-step-pending">
+                <i class="bi bi-three-dots" aria-hidden="true"></i>
+              </div>
+              <div class="submitted-step-content">
+                <h4>مراجعة الطلب</h4>
+                <p>يقوم فريقنا بمراجعة المستندات والتحقق من البيانات</p>
+              </div>
+            </div>
+            <div class="submitted-step">
+              <div class="submitted-step-icon submitted-step-pending">
+                <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+              </div>
+              <div class="submitted-step-content">
+                <h4>اعتماد الطلب</h4>
+                <p>بعد الموافقة، سيتم إشعارك لإتمام عملية الدفع</p>
+              </div>
+            </div>
+            <div class="submitted-step">
+              <div class="submitted-step-icon submitted-step-pending">
+                <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
+              </div>
+              <div class="submitted-step-content">
+                <h4>تفعيل الاشتراك</h4>
+                <p>بعد الدفع، يتم تفعيل العيادة في المنصة ويمكنكم البدء فوراً</p>
+              </div>
+            </div>
+          </div>
+          <div class="submitted-actions">
+            <a routerLink="/" class="btn btn-primary btn-lg">العودة إلى الصفحة الرئيسية</a>
+          </div>
+          <div class="ticket-perf ticket-perf--card-bottom"></div>
+        </div>
+      </div>
+    </section>
+  `,
+})
+export class RegistrationSubmittedComponent {}

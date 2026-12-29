@@ -1,0 +1,259 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { AdminApiService } from '../services/admin-api.service';
+import {
+  UserType,
+  type ClinicLookupDto,
+  type DoctorDto,
+} from '../../../core/models';
+import {
+  ModalService,
+  PaginationComponent,
+  ToastService,
+} from '../../../shared';
+
+@Component({
+  selector: 'app-admin-doctors',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent],
+  template: `
+    <div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">
+            <span class="page-title-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+            الأطباء
+          </h1>
+          <p class="page-header-subtitle">إدارة الأطباء وتعديل بياناتهم وكلمات المرور</p>
+        </div>
+      </div>
+
+      <div class="card p-3 mb-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-4">
+            <input
+              type="text"
+              class="form-input"
+              placeholder="بحث بالاسم أو البريد..."
+              [value]="searchTerm()"
+              (input)="searchTerm.set($any($event.target).value)"
+              (keyup.enter)="applyFilter()"
+            />
+          </div>
+          <div class="col-md-4">
+            <select class="form-select" [value]="clinicId()" (change)="onClinicChange($any($event.target).value)">
+              <option value="">كل العيادات</option>
+              @for (c of clinics(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="button" class="btn btn-primary btn-sm w-100" (click)="applyFilter()">بحث</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-3">
+        @if (loading()) {
+          <div class="text-center text-muted py-4">جاري التحميل...</div>
+        } @else if (doctors().length === 0) {
+          <div class="text-center text-muted py-4">لا يوجد أطباء مطابقون</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>الطبيب</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>الهاتف</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of doctors(); track d.id) {
+                  <tr>
+                    <td class="fw-semibold">{{ d.fullName }}</td>
+                    <td>{{ d.email || '—' }}</td>
+                    <td>{{ d.phoneNumber || '—' }}</td>
+                    <td>
+                      <span class="badge" [class.badge-success]="d.isActive !== false" [class.badge-danger]="d.isActive === false">
+                        {{ d.isActive !== false ? 'نشط' : 'موقوف' }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="d-flex gap-1">
+                        <a [routerLink]="['/admin/doctors', d.id]" class="btn btn-ghost btn-sm" title="الملف">
+                          <i class="bi bi-eye" aria-hidden="true"></i>
+                        </a>
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="openPassword(d)" title="تغيير كلمة المرور">
+                          <i class="bi bi-key" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="confirmDelete(d)" title="حذف">
+                          <i class="bi bi-trash" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <app-pagination
+            [totalCount]="totalCount()"
+            [pageNumber]="pageNumber()"
+            [pageSize]="pageSize()"
+            [totalPages]="totalPages()"
+            (pageChange)="onPageChange($event)"
+          />
+        }
+      </div>
+
+      @if (passwordTarget()) {
+        <div class="modal d-block" role="dialog" aria-modal="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom">
+              <div class="modal-header">
+                <h2 class="modal-title h5 mb-0">تغيير كلمة مرور: {{ passwordTarget()!.fullName }}</h2>
+                <button type="button" class="btn-close" aria-label="إغلاق" (click)="passwordTarget.set(null)"></button>
+              </div>
+              <form [formGroup]="passwordForm" (ngSubmit)="submitPassword()">
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label">كلمة المرور الجديدة</label>
+                    <input type="password" class="form-input" formControlName="newPassword" />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">تأكيد كلمة المرور</label>
+                    <input type="password" class="form-input" formControlName="confirmPassword" />
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-ghost" (click)="passwordTarget.set(null)">إلغاء</button>
+                  <button type="submit" class="btn btn-primary" [disabled]="passwordForm.invalid || saving()">
+                    حفظ
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+      }
+    </div>
+  `,
+})
+export class AdminDoctorsComponent implements OnInit {
+  private readonly adminApi = inject(AdminApiService);
+  private readonly modal = inject(ModalService);
+  private readonly toast = inject(ToastService);
+  private readonly fb = inject(FormBuilder);
+
+  readonly doctors = signal<DoctorDto[]>([]);
+  readonly clinics = signal<ClinicLookupDto[]>([]);
+  readonly loading = signal<boolean>(false);
+  readonly saving = signal<boolean>(false);
+  readonly passwordTarget = signal<DoctorDto | null>(null);
+
+  readonly searchTerm = signal<string>('');
+  readonly clinicId = signal<string>('');
+  readonly pageNumber = signal<number>(1);
+  readonly pageSize = signal<number>(20);
+  readonly totalCount = signal<number>(0);
+  readonly totalPages = signal<number>(0);
+
+  readonly passwordForm = this.fb.nonNullable.group({
+    newPassword: ['', [Validators.required, Validators.minLength(6)]],
+    confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
+  });
+
+  ngOnInit(): void {
+    this.adminApi.getClinicsLookup().subscribe({
+      next: (list) => this.clinics.set(list),
+      error: () => {},
+    });
+    this.load();
+  }
+
+  onClinicChange(val: string): void {
+    this.clinicId.set(val);
+    this.applyFilter();
+  }
+
+  applyFilter(): void {
+    this.pageNumber.set(1);
+    this.load();
+  }
+
+  onPageChange(page: number): void {
+    this.pageNumber.set(page);
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.adminApi
+      .getDoctors({
+        pageNumber: this.pageNumber(),
+        pageSize: this.pageSize(),
+        searchTerm: this.searchTerm().trim() || null,
+        clinicId: this.clinicId() || null,
+        userTypes: [UserType.Doctor],
+      })
+      .subscribe({
+        next: (res) => {
+          this.doctors.set(res.items);
+          this.totalCount.set(res.totalCount);
+          this.totalPages.set(res.totalPages);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.toast.error(err?.message || 'تعذر تحميل الأطباء');
+          this.loading.set(false);
+        },
+      });
+  }
+
+  openPassword(d: DoctorDto): void {
+    this.passwordForm.reset({ newPassword: '', confirmPassword: '' });
+    this.passwordTarget.set(d);
+  }
+
+  submitPassword(): void {
+    const target = this.passwordTarget();
+    if (!target || this.passwordForm.invalid) return;
+    const { newPassword, confirmPassword } = this.passwordForm.getRawValue();
+    if (newPassword !== confirmPassword) {
+      this.toast.warning('كلمتا المرور غير متطابقتين');
+      return;
+    }
+    this.saving.set(true);
+    this.adminApi.changeDoctorPassword(target.id, newPassword, confirmPassword).subscribe({
+      next: () => {
+        this.toast.success('تم تغيير كلمة المرور بنجاح');
+        this.saving.set(false);
+        this.passwordTarget.set(null);
+      },
+      error: (err) => {
+        this.toast.error(err?.message || 'تعذر تغيير كلمة المرور');
+        this.saving.set(false);
+      },
+    });
+  }
+
+  async confirmDelete(d: DoctorDto): Promise<void> {
+    const ok = await this.modal.confirm(`هل أنت متأكد من حذف الطبيب «${d.fullName}»؟`);
+    if (!ok) return;
+    this.adminApi.deleteDoctor(d.id).subscribe({
+      next: () => {
+        this.toast.success('تم حذف الطبيب بنجاح');
+        this.load();
+      },
+      error: (err) => this.toast.error(err?.message || 'تعذر حذف الطبيب'),
+    });
+  }
+}

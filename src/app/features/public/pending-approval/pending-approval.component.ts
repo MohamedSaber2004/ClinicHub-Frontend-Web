@@ -1,0 +1,34 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+@Component({
+  selector: 'app-pending-approval',
+  standalone: true,
+  imports: [RouterLink],
+  template: `
+    <section class="subscription-required-section">
+      <div class="container">
+        <div class="subscription-required-card">
+          <div class="ticket-perf ticket-perf--card-top"></div>
+          <div class="required-icon-circle required-icon-circle--info">
+            <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+          </div>
+          <h1 class="text-h1">بانتظار الموافقة</h1>
+          <p class="required-desc">
+            طلب تسجيل عيادتك قيد المراجعة من قبل فريق Doctory. سنقوم بإعلامك فور اكتمال الموافقة.
+          </p>
+          <div class="required-plan-info">
+            <span class="required-plan-label">حالة الطلب:</span>
+            <span class="required-plan-value required-plan-value--info">قيد المراجعة</span>
+          </div>
+          <div class="required-actions">
+            <a routerLink="/auth/login" class="btn btn-primary btn-lg">العودة لتسجيل الدخول</a>
+            <a routerLink="/" class="btn btn-secondary">العودة للرئيسية</a>
+          </div>
+          <div class="ticket-perf ticket-perf--card-bottom"></div>
+        </div>
+      </div>
+    </section>
+  `,
+})
+export class PendingApprovalComponent {}

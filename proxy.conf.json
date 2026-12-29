@@ -1,0 +1,12 @@
+{
+  "/api": {
+    "target": "https://doctory-icare.runasp.net",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/files": {
+    "target": "https://doctory-icare.runasp.net",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

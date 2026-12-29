@@ -1,0 +1,121 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { AdminApiService } from '../services/admin-api.service';
+import type { AdminUserOverviewDto } from '../../../core/models';
+import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared';
+
+@Component({
+  selector: 'app-admin-user-overview',
+  standalone: true,
+  imports: [CommonModule, DatePipe, DecimalPipe, ImageFallbackDirective, UserSubSidebarComponent],
+  template: `
+    <div class="row g-3">
+      <div class="col-lg-3">
+        <app-user-sub-sidebar
+          [userId]="userId()"
+          activeSection="overview"
+          [roles]="user()?.roles ?? []"
+          [isFreelanceDoctor]="user()?.isFreelanceDoctor ?? false"
+        />
+      </div>
+
+      <div class="col-lg-9">
+        @if (loading()) {
+          <div class="card p-4 text-center text-muted">جاري تحميل بيانات المستخدم...</div>
+        } @else if (errorMessage()) {
+          <div class="alert alert-danger">{{ errorMessage() }}</div>
+        } @else if (user()) {
+          <div class="card p-4 mb-3">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <img
+                [src]="user()!.imageUrl || user()!.image || '/img/avatar-placeholder.svg'"
+                [alt]="user()!.fullName"
+                appFallback="avatar"
+                class="rounded-circle"
+                width="64"
+                height="64"
+              />
+              <div>
+                <h1 class="h4 mb-1">{{ user()!.fullName }}</h1>
+                <div class="text-muted">{{ user()!.email }} · {{ user()!.phone }}</div>
+                <div class="d-flex flex-wrap gap-1 mt-1">
+                  <span class="badge" [class.badge-success]="user()!.isActive" [class.badge-danger]="!user()!.isActive">
+                    {{ user()!.isActive ? 'نشط' : 'موقوف' }}
+                  </span>
+                  @for (r of user()!.roles; track r) {
+                    <span class="badge badge-info">{{ r }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="icon-wrapper icon-wrapper--blue"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+                <div class="stat-info">
+                  <div class="stat-value">{{ user()!.totalAppointments | number }}</div>
+                  <div class="stat-label">إجمالي المواعيد</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="icon-wrapper icon-wrapper--green"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></div>
+                <div class="stat-info">
+                  <div class="stat-value">{{ user()!.totalVisits | number }}</div>
+                  <div class="stat-label">إجمالي الزيارات</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="icon-wrapper icon-wrapper--amber"><i class="bi bi-cash" aria-hidden="true"></i></div>
+                <div class="stat-info">
+                  <div class="stat-value">{{ user()!.totalSpent | number }}</div>
+                  <div class="stat-label">إجمالي المدفوعات</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="icon-wrapper icon-wrapper--primary"><i class="bi bi-star" aria-hidden="true"></i></div>
+                <div class="stat-info">
+                  <div class="stat-value">{{ user()!.avgRating ?? '—' }}</div>
+                  <div class="stat-label">متوسط التقييم ({{ user()!.reviewCount }})</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="small text-muted mt-3">
+              تاريخ إنشاء الحساب: {{ user()!.createdAt | date: 'medium' }}
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  `,
+})
+export class AdminUserOverviewComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly adminApi = inject(AdminApiService);
+
+  readonly userId = signal<string>('');
+  readonly user = signal<AdminUserOverviewDto | null>(null);
+  readonly loading = signal<boolean>(true);
+  readonly errorMessage = signal<string | null>(null);
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id') ?? '';
+    this.userId.set(id);
+    if (!id) {
+      this.errorMessage.set('معرف المستخدم غير صالح');
+      this.loading.set(false);
+      return;
+    }
+    this.adminApi.getUserOverview(id).subscribe({
+      next: (u) => {
+        this.user.set(u);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.errorMessage.set(err?.message || 'تعذر تحميل بيانات المستخدم');
+        this.loading.set(false);
+      },
+    });
+  }
+}
