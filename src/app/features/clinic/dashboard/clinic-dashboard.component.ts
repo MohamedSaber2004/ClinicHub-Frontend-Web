@@ -44,9 +44,11 @@ Chart.register(...registerables);
         </div>
         <div class="page-header-actions">
           <span class="co-live"><i class="bi bi-clock-history"></i> آخر تحديث: {{ lastUpdated() }}</span>
-          <a routerLink="/clinic/reports" class="btn btn-primary">
-            <i class="bi bi-bar-chart-line"></i> التقارير التشغيلية
-          </a>
+          @if (canViewReports()) {
+            <a routerLink="/clinic/reports" class="btn btn-primary">
+              <i class="bi bi-bar-chart-line"></i> التقارير التشغيلية
+            </a>
+          }
         </div>
       </div>
 
@@ -248,6 +250,11 @@ export class ClinicDashboardComponent implements OnInit, OnDestroy {
   readonly user = this.authService.currentUser;
   readonly hasPrioritySupport = computed(() =>
     this.authService.hasFeature(PlanFeature.PrioritySupport),
+  );
+  readonly canViewReports = computed(
+    () =>
+      this.authService.hasActivePlan() &&
+      this.authService.hasFeature(PlanFeature.AdvancedReports),
   );
 
   readonly loading = signal(true);
