@@ -24,6 +24,7 @@
     justify-content: space-between;
     gap: var(--space-4);
     height: 72px;
+    padding-inline: var(--space-4);
 }
 
 .public-logo {
