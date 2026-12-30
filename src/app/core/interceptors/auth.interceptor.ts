@@ -123,25 +123,23 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         !subscriptionRedirectInFlight
       ) {
         subscriptionRedirectInFlight = true;
-        toastService.error('الاشتراك غير نشط أو تم إلغاؤه. تم تحويلك لصفحة الاشتراك.');
+        toastService.error('لا يوجد اشتراك نشط أو تم إلغاء الاشتراك. تم تسجيل خروجك تلقائياً.');
 
-        const canRefreshSub = Boolean(token) && Boolean(authService.refreshTokenValue());
-        const finalizeRedirect = () => {
-          void router.navigate(['/clinic/my-subscription']).finally(() => {
+        authService.logout().subscribe({
+          next: () => {
             setTimeout(() => {
               subscriptionRedirectInFlight = false;
             }, 1000);
-          });
-        };
-
-        if (canRefreshSub) {
-          authService.refreshToken().subscribe({
-            next: () => finalizeRedirect(),
-            error: () => finalizeRedirect(),
-          });
-        } else {
-          finalizeRedirect();
-        }
+          },
+          error: () => {
+            authService.clearSession();
+            void router.navigate(['/auth/login']).finally(() => {
+              setTimeout(() => {
+                subscriptionRedirectInFlight = false;
+              }, 1000);
+            });
+          },
+        });
 
         return throwError(() => error);
       }
