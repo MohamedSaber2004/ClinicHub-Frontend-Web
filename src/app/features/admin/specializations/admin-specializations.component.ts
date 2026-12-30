@@ -385,7 +385,7 @@ export class AdminSpecializationsComponent implements OnInit {
   }
 
   async confirmDelete(item: SpecializationDto): Promise<void> {
-    const ok = await this.modal.confirm(`هل أنت متأكد من حذف تخصص «${item.arName}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من حذف تخصص «${item.arName || item.name || 'هذا التخصص'}»؟`);
     if (!ok) return;
     this.specService.delete(item.id).subscribe({
       next: () => {

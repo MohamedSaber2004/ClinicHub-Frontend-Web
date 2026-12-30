@@ -517,8 +517,9 @@ export class ClinicStaffComponent implements OnInit {
   }
 
   async confirmDelete(staff: StaffDto): Promise<void> {
+    const displayName = staff.fullName?.trim() || 'هذا الموظف';
     const confirmed = await this.modalService.confirm(
-      `هل أنت متأكد من حذف الموظف "${staff.fullName}"؟`,
+      `هل أنت متأكد من حذف الموظف "${displayName}"؟`,
       { title: 'تأكيد حذف الموظف', confirmLabel: 'حذف', cancelLabel: 'إلغاء' },
     );
     if (!confirmed) return;

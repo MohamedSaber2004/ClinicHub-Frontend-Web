@@ -341,7 +341,7 @@ export class AdminDoctorsComponent implements OnInit {
   }
 
   async confirmDelete(d: DoctorDto): Promise<void> {
-    const ok = await this.modal.confirm(`هل أنت متأكد من حذف الطبيب «${this.getName(d)}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من حذف الطبيب «${this.getName(d) || 'هذا الطبيب'}»؟`);
     if (!ok) return;
     this.adminApi.deleteDoctor(d.id || d.userId || '').subscribe({
       next: () => {

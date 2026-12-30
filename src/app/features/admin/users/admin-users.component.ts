@@ -819,7 +819,7 @@ export class AdminUsersComponent implements OnInit {
   }
 
   async confirmDelete(u: UserResponseDto): Promise<void> {
-    const ok = await this.modal.confirm(`هل أنت متأكد من حذف المستخدم «${u.fullName}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من حذف المستخدم «${u.fullName || u.email || 'هذا المستخدم'}»؟`);
     if (!ok) return;
     this.userService.deleteUser(u.id).subscribe({
       next: () => {

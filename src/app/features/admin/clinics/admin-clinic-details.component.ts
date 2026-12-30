@@ -721,7 +721,7 @@ export class AdminClinicDetailsComponent implements OnInit {
     const c = this.clinic();
     if (!c) return;
     const label = c.isActive ? 'تعطيل' : 'تفعيل';
-    const ok = await this.modal.confirm(`هل أنت متأكد من ${label} عيادة «${c.nameAr || c.name}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من ${label} عيادة «${c.nameAr || c.name || 'هذه العيادة'}»؟`);
     if (!ok) return;
 
     const obs = c.isActive

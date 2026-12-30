@@ -361,7 +361,7 @@ export class AdminAdsComponent implements OnInit {
   }
 
   async deletePackage(pkg: AdPackageDto): Promise<void> {
-    const ok = await this.modal.confirm(`هل أنت متأكد من حذف باقة «${pkg.nameAr || pkg.name}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من حذف باقة «${pkg.nameAr || pkg.name || 'هذه الباقة'}»؟`);
     if (!ok) return;
     this.adminApi.deleteAdPackage(pkg.id).subscribe({
       next: () => {

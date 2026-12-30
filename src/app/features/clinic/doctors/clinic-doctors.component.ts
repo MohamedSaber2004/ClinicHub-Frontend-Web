@@ -325,7 +325,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content modal-content-custom">
             <div class="modal-header-custom">
-              <h5 class="modal-title">تغيير كلمة مرور الطبيب: {{ passwordTarget()!.fullName }}</h5>
+              <h5 class="modal-title">تغيير كلمة مرور الطبيب: {{ doctorDisplayName(passwordTarget()!) }}</h5>
               <button type="button" class="btn-close" aria-label="إغلاق" (click)="closePasswordModal()"></button>
             </div>
             <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()">
@@ -708,8 +708,10 @@ export class ClinicDoctorsComponent implements OnInit {
   }
 
   async confirmDelete(doc: DoctorDto): Promise<void> {
+    const displayName = this.doctorDisplayName(doc);
+    const label = displayName === 'طبيب غير مسمى' ? 'هذا الطبيب' : displayName;
     const confirmed = await this.modalService.confirm(
-      `هل أنت متأكد من حذف الطبيب "${doc.fullName}"؟`,
+      `هل أنت متأكد من حذف الطبيب "${label}"؟`,
       { title: 'تأكيد حذف الطبيب', confirmLabel: 'حذف', cancelLabel: 'إلغاء' },
     );
     if (!confirmed) return;

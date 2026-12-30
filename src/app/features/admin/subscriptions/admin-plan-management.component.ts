@@ -261,7 +261,7 @@ export class AdminPlanManagementComponent implements OnInit {
   }
 
   async confirmDelete(p: PlanDto): Promise<void> {
-    const ok = await this.modal.confirm(`هل أنت متأكد من حذف باقة «${p.nameAr || p.name}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من حذف باقة «${p.nameAr || p.name || 'هذه الباقة'}»؟`);
     if (!ok) return;
     this.adminApi.deletePlan(p.id).subscribe({
       next: () => {

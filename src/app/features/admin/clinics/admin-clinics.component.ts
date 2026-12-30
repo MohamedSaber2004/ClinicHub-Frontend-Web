@@ -483,7 +483,7 @@ export class AdminClinicsComponent implements OnInit {
 
   async toggleStatus(clinic: ClinicManagementDto): Promise<void> {
     const label = clinic.isActive ? 'تعطيل' : 'تفعيل';
-    const ok = await this.modal.confirm(`هل أنت متأكد من ${label} عيادة «${clinic.nameAr || clinic.name}»؟`);
+    const ok = await this.modal.confirm(`هل أنت متأكد من ${label} عيادة «${clinic.nameAr || clinic.name || 'هذه العيادة'}»؟`);
     if (!ok) return;
 
     const obs = clinic.isActive
