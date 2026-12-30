@@ -97,7 +97,11 @@ import {
                     }
                   </div>
 
-                  <div class="mt-auto d-flex gap-2">
+                  <div class="mt-auto d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-secondary btn-sm" (click)="openDetails(req)">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                      عرض التفاصيل
+                    </button>
                     <button type="button" class="btn btn-primary btn-sm" [disabled]="busyUserId() === req.userId" (click)="approve(req)">
                       <i class="bi bi-check-lg" aria-hidden="true"></i>
                       اعتماد
@@ -121,6 +125,104 @@ import {
           />
         }
       </div>
+
+      @if (selectedRequest(); as req) {
+        <div class="modal d-block" role="dialog" aria-modal="true" aria-labelledby="vcDetailTitle">
+          <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content modal-content-custom">
+              <div class="modal-header">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                  <img
+                    [src]="resolveImage(req.doctorImage) || '/img/avatar-placeholder.svg'"
+                    [alt]="req.userFullName"
+                    appFallback="avatar"
+                    class="rounded-circle flex-shrink-0"
+                    width="52"
+                    height="52"
+                  />
+                  <div class="min-w-0">
+                    <h2 id="vcDetailTitle" class="modal-title h5 mb-1 text-truncate">{{ req.userFullName || 'تفاصيل الطلب' }}</h2>
+                    <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+                      <span dir="ltr">{{ req.userEmail || '—' }}</span>
+                      <span class="badge badge-warning">قيد المراجعة</span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="btn-close" aria-label="إغلاق" (click)="selectedRequest.set(null)"></button>
+              </div>
+              <div class="modal-body">
+                <div class="row g-3 mb-4">
+                  <div class="col-sm-6">
+                    <div class="small text-muted">رقم الهاتف</div>
+                    <div class="fw-semibold tabular" dir="ltr">{{ req.userPhoneNumber || '—' }}</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="small text-muted">تاريخ الطلب</div>
+                    <div class="fw-semibold tabular">{{ req.requestedAt ? (req.requestedAt | date: 'yyyy-MM-dd HH:mm') : '—' }}</div>
+                  </div>
+                  @for (field of getDetailFields(req); track field.label) {
+                    <div class="col-sm-6">
+                      <div class="small text-muted">{{ field.label }}</div>
+                      <div class="fw-semibold">{{ field.value }}</div>
+                    </div>
+                  }
+                </div>
+
+                <h3 class="h6 mb-3">المستندات المرفقة</h3>
+                <div class="row g-2">
+                  @if (req.professionalPracticeCardImage) {
+                    <div class="col-sm-6">
+                      <a [href]="resolveImage(req.professionalPracticeCardImage)" target="_blank" rel="noopener" class="btn btn-outline btn-sm w-100 justify-content-start">
+                        <i class="bi bi-file-earmark-medical" aria-hidden="true"></i>
+                        صورة ترخيص مزاولة المهنة
+                      </a>
+                    </div>
+                  }
+                  @if (req.taxCardImage) {
+                    <div class="col-sm-6">
+                      <a [href]="resolveImage(req.taxCardImage)" target="_blank" rel="noopener" class="btn btn-outline btn-sm w-100 justify-content-start">
+                        <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                        البطاقة الضريبية
+                      </a>
+                    </div>
+                  }
+                  @if (req.unionIdCardImage) {
+                    <div class="col-sm-6">
+                      <a [href]="resolveImage(req.unionIdCardImage)" target="_blank" rel="noopener" class="btn btn-outline btn-sm w-100 justify-content-start">
+                        <i class="bi bi-card-heading" aria-hidden="true"></i>
+                        كارنيه النقابة
+                      </a>
+                    </div>
+                  }
+                  @if (req.doctorImage) {
+                    <div class="col-sm-6">
+                      <a [href]="resolveImage(req.doctorImage)" target="_blank" rel="noopener" class="btn btn-outline btn-sm w-100 justify-content-start">
+                        <i class="bi bi-person-bounding-box" aria-hidden="true"></i>
+                        صورة المالك / الشعار
+                      </a>
+                    </div>
+                  }
+                  @if (!req.professionalPracticeCardImage && !req.taxCardImage && !req.unionIdCardImage && !req.doctorImage) {
+                    <div class="col-12 text-muted small">لا توجد مستندات مرفقة.</div>
+                  }
+                </div>
+              </div>
+              <div class="modal-footer flex-wrap gap-2">
+                <button type="button" class="btn btn-ghost" (click)="selectedRequest.set(null)">إغلاق</button>
+                <button type="button" class="btn btn-danger" [disabled]="busyUserId() === req.userId" (click)="selectedRequest.set(null); openReject(req)">
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                  رفض
+                </button>
+                <button type="button" class="btn btn-primary" [disabled]="busyUserId() === req.userId" (click)="approve(req)">
+                  <i class="bi bi-check-lg" aria-hidden="true"></i>
+                  اعتماد
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-backdrop fade show" (click)="selectedRequest.set(null)"></div>
+      }
 
       @if (rejectTarget()) {
         <div class="modal d-block" role="dialog" aria-modal="true">
@@ -166,8 +268,38 @@ export class AdminVerificationCenterComponent implements OnInit {
   readonly totalCount = signal<number>(0);
   readonly totalPages = signal<number>(0);
 
+  readonly selectedRequest = signal<UserVerificationDto | null>(null);
   readonly rejectTarget = signal<UserVerificationDto | null>(null);
   rejectNotes = '';
+
+  openDetails(req: UserVerificationDto): void {
+    this.selectedRequest.set(req);
+  }
+
+  getDetailFields(req: UserVerificationDto): Array<{ label: string; value: string }> {
+    const record = req as unknown as Record<string, unknown>;
+    const candidates: Array<{ keys: string[]; label: string }> = [
+      { keys: ['clinicNameAr', 'clinicName'], label: 'اسم العيادة' },
+      { keys: ['specializationNameAr', 'specializationName', 'specialty'], label: 'التخصص' },
+      { keys: ['clinicAddress', 'address'], label: 'العنوان' },
+      { keys: ['licenseNumber', 'professionalLicenseNumber'], label: 'رقم الترخيص' },
+      { keys: ['taxNumber', 'taxCardNumber'], label: 'الرقم الضريبي' },
+      { keys: ['unionIdNumber', 'syndicateNumber'], label: 'رقم قيد النقابة' },
+      { keys: ['bio', 'description'], label: 'نبذة' },
+      { keys: ['notes', 'reviewNotes'], label: 'ملاحظات' },
+    ];
+    const result: Array<{ label: string; value: string }> = [];
+    for (const c of candidates) {
+      for (const k of c.keys) {
+        const v = record[k];
+        if (typeof v === 'string' && v.trim()) {
+          result.push({ label: c.label, value: v.trim() });
+          break;
+        }
+      }
+    }
+    return result;
+  }
 
   ngOnInit(): void {
     this.load();
