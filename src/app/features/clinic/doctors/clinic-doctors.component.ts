@@ -567,21 +567,54 @@ export class ClinicDoctorsComponent implements OnInit {
 
   openEditModal(doc: DoctorDto): void {
     this.editingDoctor.set(doc);
+    this.patchDoctorForm(doc);
+    this.doctorForm.controls.password.clearValidators();
+    this.doctorForm.controls.password.updateValueAndValidity();
+    this.showFormModal.set(true);
+
+    this.clinicApi.getDoctorById(doc.id).subscribe({
+      next: (fresh) => {
+        if (this.editingDoctor()?.id === doc.id && fresh) {
+          this.editingDoctor.set({ ...doc, ...fresh });
+          this.patchDoctorForm({ ...doc, ...fresh });
+        }
+      },
+      error: () => {
+        // Keep the form populated with list row data if detail fetch fails
+      },
+    });
+  }
+
+  private patchDoctorForm(doc: DoctorDto): void {
+    const rec = doc as unknown as Record<string, unknown>;
+    const rawName = this.doctorDisplayName(doc);
+    const fullName = rawName === 'طبيب غير مسمى' ? '' : rawName;
+    const rawEmail = this.doctorDisplayEmail(doc);
+    const email = rawEmail === '—' ? '' : rawEmail;
+    const phone =
+      doc.phoneNumber ||
+      (typeof rec['phone'] === 'string' ? rec['phone'] : '') ||
+      (typeof rec['mobile'] === 'string' ? rec['mobile'] : '') ||
+      '';
+    const rawBirthDate =
+      doc.birthDate ||
+      (typeof rec['dateOfBirth'] === 'string' ? rec['dateOfBirth'] : '') ||
+      (typeof rec['dob'] === 'string' ? rec['dob'] : '') ||
+      '';
+    const birthDate = rawBirthDate ? rawBirthDate.slice(0, 10) : '';
+
     this.doctorForm.reset({
-      fullName: doc.fullName || '',
-      email: doc.email || '',
-      phoneNumber: doc.phoneNumber || '',
+      fullName,
+      email,
+      phoneNumber: phone,
       password: '',
       specializationId: doc.specializationId || '',
       gender: doc.gender ?? 1,
       yearsOfExperience: doc.yearsOfExperience ?? 0,
-      birthDate: doc.birthDate ? doc.birthDate.slice(0, 10) : '',
+      birthDate,
       bio: doc.bio || '',
       isActive: doc.isActive !== false,
     });
-    this.doctorForm.controls.password.clearValidators();
-    this.doctorForm.controls.password.updateValueAndValidity();
-    this.showFormModal.set(true);
   }
 
   closeFormModal(): void {

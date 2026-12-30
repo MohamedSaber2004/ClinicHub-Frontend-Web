@@ -170,6 +170,12 @@ export class ClinicApiService {
       .pipe(mapPaginated<DoctorDto>('حدث خطأ في جلب قائمة الأطباء'));
   }
 
+  getDoctorById(id: string): Observable<DoctorDto> {
+    return this.http
+      .get<unknown>(ApiRoutes.doctors.getById(id))
+      .pipe(mapData<DoctorDto>('حدث خطأ في جلب بيانات الطبيب'));
+  }
+
   createDoctor(request: CreateDoctorRequest): Observable<unknown> {
     return this.http
       .post<unknown>(ApiRoutes.doctors.create, request)
@@ -219,6 +225,12 @@ export class ClinicApiService {
     return this.http
       .get<unknown>(url)
       .pipe(mapPaginated<StaffDto>('حدث خطأ في جلب قائمة الموظفين'));
+  }
+
+  getStaffById(id: string): Observable<StaffDto> {
+    return this.http
+      .get<unknown>(ApiRoutes.staff.getById(id))
+      .pipe(mapData<StaffDto>('حدث خطأ في جلب بيانات الموظف'));
   }
 
   createStaff(request: CreateStaffRequest): Observable<unknown> {

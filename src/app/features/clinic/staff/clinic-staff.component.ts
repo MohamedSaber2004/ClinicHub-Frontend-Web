@@ -395,18 +395,50 @@ export class ClinicStaffComponent implements OnInit {
 
   openEditModal(staff: StaffDto): void {
     this.editingStaff.set(staff);
-    this.staffForm.reset({
-      fullName: staff.fullName,
-      email: staff.email,
-      phoneNumber: staff.phoneNumber,
-      password: '',
-      isActive: staff.isActive,
-    });
+    this.patchStaffForm(staff);
     this.staffForm.controls.email.clearValidators();
     this.staffForm.controls.password.clearValidators();
     this.staffForm.controls.email.updateValueAndValidity();
     this.staffForm.controls.password.updateValueAndValidity();
     this.showFormModal.set(true);
+
+    this.clinicApi.getStaffById(staff.id).subscribe({
+      next: (fresh) => {
+        if (this.editingStaff()?.id === staff.id && fresh) {
+          this.editingStaff.set({ ...staff, ...fresh });
+          this.patchStaffForm({ ...staff, ...fresh });
+        }
+      },
+      error: () => {
+        // Keep the form populated with list row data if detail fetch fails
+      },
+    });
+  }
+
+  private patchStaffForm(staff: StaffDto): void {
+    const rec = staff as unknown as Record<string, unknown>;
+    const fullName =
+      staff.fullName ||
+      (typeof rec['name'] === 'string' ? rec['name'] : '') ||
+      (typeof rec['userFullName'] === 'string' ? rec['userFullName'] : '') ||
+      '';
+    const email =
+      staff.email ||
+      (typeof rec['userEmail'] === 'string' ? rec['userEmail'] : '') ||
+      '';
+    const phoneNumber =
+      staff.phoneNumber ||
+      (typeof rec['phone'] === 'string' ? rec['phone'] : '') ||
+      (typeof rec['mobile'] === 'string' ? rec['mobile'] : '') ||
+      '';
+
+    this.staffForm.reset({
+      fullName,
+      email,
+      phoneNumber,
+      password: '',
+      isActive: staff.isActive !== false,
+    });
   }
 
   closeFormModal(): void {
