@@ -15,7 +15,15 @@ import { SubscriptionService } from '../../../core/services/subscription.service
         <div class="payment-result-card">
           <div class="ticket-perf ticket-perf--card-top"></div>
 
-          @if (success() || subscriptionActive()) {
+          @if (verifying()) {
+            <div class="result-icon-circle" aria-live="polite">
+              <span class="spinner-border text-primary" role="status" aria-hidden="true"></span>
+            </div>
+            <h1 class="text-h1">جاري التحقق من عملية الدفع...</h1>
+            <p class="result-desc">
+              يرجى الانتظار لحظات بينما نؤكد حالة الدفع وتفعيل اشتراك عيادتك.
+            </p>
+          } @else if (success() || subscriptionActive()) {
             <div class="result-icon-circle result-success">
               <i class="bi bi-check2" aria-hidden="true"></i>
             </div>
@@ -74,7 +82,14 @@ import { SubscriptionService } from '../../../core/services/subscription.service
                 </button>
               } @else {
                 <a routerLink="/clinic/my-subscription" class="btn btn-primary btn-lg">صفحة اشتراكي</a>
-                <a routerLink="/clinic" class="btn btn-secondary btn-lg">الدخول إلى لوحة التحكم</a>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-lg"
+                  [disabled]="navigating() || verifying()"
+                  (click)="goToDashboard()"
+                >
+                  {{ navigating() ? 'جاري الدخول...' : 'الدخول إلى لوحة التحكم' }}
+                </button>
               }
             </div>
           } @else {
@@ -131,6 +146,8 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
   private intervalId: ReturnType<typeof setInterval> | null = null;
 
   readonly success = signal(false);
+  readonly verifying = signal(true);
+  readonly navigating = signal(false);
   readonly paymentType = signal<string>('subscription');
   readonly verificationStatus = signal<string | null>(null);
   readonly subscriptionActive = signal(false);
@@ -166,6 +183,7 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
     if (!this.isAds() && !this.isBooking() && this.authService.isAuthenticated()) {
       this.verifySubscription();
     } else {
+      this.verifying.set(false);
       this.startCountdown();
     }
   }
@@ -175,6 +193,7 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
   }
 
   verifySubscription(): void {
+    this.verifying.set(true);
     this.subscriptionService.verifyLatestSubscriptionPayment().subscribe({
       next: (res) => {
         const isActive = Boolean(res.subscriptionActive);
@@ -183,11 +202,77 @@ export class PaymentResultComponent implements OnInit, OnDestroy {
         if (res.endDate) {
           this.subscriptionEndDate.set(res.endDate.slice(0, 10));
         }
+        if (isActive) {
+          this.authService.setPlanState({ hasActivePlan: true });
+          this.authService.refreshToken().subscribe({
+            next: () => {
+              this.verifying.set(false);
+              this.startCountdown();
+            },
+            error: () => {
+              this.verifying.set(false);
+              this.startCountdown();
+            },
+          });
+          return;
+        }
+        this.verifying.set(false);
         this.startCountdown();
       },
       error: () => {
         this.verificationStatus.set('pending');
+        this.verifying.set(false);
         this.startCountdown();
+      },
+    });
+  }
+
+  goToDashboard(): void {
+    if (this.navigating() || this.verifying()) {
+      return;
+    }
+    this.stopCountdown();
+    this.navigating.set(true);
+
+    if (this.subscriptionActive()) {
+      this.authService.setPlanState({ hasActivePlan: true });
+      this.authService.refreshToken().subscribe({
+        next: () => {
+          this.navigating.set(false);
+          void this.router.navigate(['/clinic']);
+        },
+        error: () => {
+          this.navigating.set(false);
+          void this.router.navigate(['/clinic']);
+        },
+      });
+      return;
+    }
+
+    this.subscriptionService.verifyLatestSubscriptionPayment().subscribe({
+      next: (res) => {
+        if (res.subscriptionActive) {
+          this.subscriptionActive.set(true);
+          this.verificationStatus.set('active');
+          this.authService.setPlanState({ hasActivePlan: true });
+          this.authService.refreshToken().subscribe({
+            next: () => {
+              this.navigating.set(false);
+              void this.router.navigate(['/clinic']);
+            },
+            error: () => {
+              this.navigating.set(false);
+              void this.router.navigate(['/clinic']);
+            },
+          });
+        } else {
+          this.navigating.set(false);
+          void this.router.navigate(['/clinic/my-subscription']);
+        }
+      },
+      error: () => {
+        this.navigating.set(false);
+        void this.router.navigate(['/clinic/my-subscription']);
       },
     });
   }

@@ -129,20 +129,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         subscriptionRedirectInFlight = true;
         toastService.error('لا يوجد اشتراك نشط أو تم إلغاء الاشتراك. تم تسجيل خروجك تلقائياً.');
 
-        authService.logout().subscribe({
-          next: () => {
-            setTimeout(() => {
-              subscriptionRedirectInFlight = false;
-            }, 1000);
-          },
-          error: () => {
-            authService.clearSession();
-            void router.navigate(['/auth/login']).finally(() => {
-              setTimeout(() => {
-                subscriptionRedirectInFlight = false;
-              }, 1000);
-            });
-          },
+        // Clear local session and redirect immediately so a slow/failing logout API never leaves the user stuck.
+        authService.clearSession();
+        void router.navigate(['/auth/login'], { replaceUrl: true }).finally(() => {
+          setTimeout(() => {
+            subscriptionRedirectInFlight = false;
+          }, 1000);
         });
 
         return throwError(() => error);

@@ -474,12 +474,8 @@ export class ClinicMySubscriptionComponent implements OnInit {
         const msg = getCancellationMessage(result);
         this.modalService.success(msg);
         this.authService.setPlanState({ hasActivePlan: false });
-        this.authService.logout().subscribe({
-          error: () => {
-            this.authService.clearSession();
-            void this.router.navigate(['/auth/login']);
-          },
-        });
+        this.authService.clearSession();
+        void this.router.navigate(['/auth/login'], { replaceUrl: true });
       },
       error: (err: Error) => {
         this.processing.set(false);
