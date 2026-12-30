@@ -41,6 +41,10 @@ const SUBSCRIPTION_ERROR_PHRASES = [
   'انتهى الاشتراك',
   'يتطلب اشتراك',
   'اشتراك نشط',
+  'الوصول غير مصرح',
+  'غير مصرح',
+  'forbidden',
+  'unauthorized',
 ] as const;
 
 const SUBSCRIPTION_EXEMPT_ROUTES = [
