@@ -11,13 +11,14 @@ import {
 import {
   ModalService,
   PaginationComponent,
+  SkeletonComponent,
   ToastService,
 } from '../../../shared';
 
 @Component({
   selector: 'app-admin-doctors',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -76,7 +77,7 @@ import {
 
       <div class="card p-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري التحميل...</div>
+          <app-skeleton variant="table" [rows]="6" [columns]="6" />
         } @else if (doctors().length === 0) {
           <div class="text-center text-muted py-4">لا يوجد أطباء مطابقون</div>
         } @else {
@@ -187,7 +188,7 @@ export class AdminDoctorsComponent implements OnInit {
 
   readonly doctors = signal<DoctorDto[]>([]);
   readonly clinics = signal<ClinicLookupDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly passwordTarget = signal<DoctorDto | null>(null);
 

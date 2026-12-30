@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { StaffDoctorScheduleDto, StaffScheduleAppointmentDto } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
+import { SkeletonComponent } from '../../../shared/components';
 import {
   formatDate,
   formatTime,
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'app-staff-doctor-schedule',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -62,7 +63,7 @@ import {
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="4" class="table-empty"><span class="ds-schedule-loading">جاري تحميل البيانات...</span></td>
+                <td colspan="4" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="4" ariaLabel="جاري تحميل البيانات..." /></td>
               </tr>
             } @else if (appointments().length === 0) {
               <tr>

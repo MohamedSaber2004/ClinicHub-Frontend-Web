@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { DoctorAvailabilityDto, DoctorAvailabilityWeekItem } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services';
 
 interface AvailabilityRowModel {
@@ -21,7 +22,7 @@ interface AvailabilityRowModel {
 @Component({
   selector: 'app-doctor-availability',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -90,7 +91,7 @@ interface AvailabilityRowModel {
       </p>
 
       @if (loading()) {
-        <p class="table-empty">جاري تحميل أوقات العمل...</p>
+        <div class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="4" ariaLabel="جاري تحميل أوقات العمل..." /></div>
       } @else {
         <div class="ds-availability">
           @for (row of rows(); track row.uid) {
@@ -156,7 +157,7 @@ interface AvailabilityRowModel {
         <div class="ds-form-actions ds-form-actions--sticky">
           <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="saveAvailability()">
             @if (saving()) {
-              <span class="spinner-border spinner-border-sm me-1"></span> جاري الحفظ...
+              جاري الحفظ...
             } @else {
               <i class="bi bi-check2"></i> حفظ أوقات العمل
             }

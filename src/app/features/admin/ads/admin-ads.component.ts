@@ -5,12 +5,12 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AdminApiService } from '../services/admin-api.service';
 import type { AdDto, AdPackageDto } from '../../../core/models';
-import { ModalService, PaginationComponent, ToastService } from '../../../shared';
+import { ModalService, PaginationComponent, SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-ads',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -76,7 +76,7 @@ import { ModalService, PaginationComponent, ToastService } from '../../../shared
         </div>
 
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري التحميل...</div>
+          <app-skeleton variant="table" [rows]="5" [columns]="6" />
         } @else if (ads().length === 0) {
           <div class="text-center text-muted py-4">لا توجد إعلانات مطابقة</div>
         } @else {
@@ -214,7 +214,7 @@ export class AdminAdsComponent implements OnInit {
 
   readonly ads = signal<AdDto[]>([]);
   readonly packages = signal<AdPackageDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly statusFilter = signal<string>('');
   readonly pageNumber = signal<number>(1);

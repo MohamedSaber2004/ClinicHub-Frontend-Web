@@ -3,12 +3,12 @@ import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { AdminApiService } from '../services/admin-api.service';
 import type { AdminUserOverviewDto } from '../../../core/models';
-import { UserSubSidebarComponent } from '../../../shared';
+import { SkeletonComponent, UserSubSidebarComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-user-payments',
   standalone: true,
-  imports: [CommonModule, DatePipe, DecimalPipe, UserSubSidebarComponent],
+  imports: [CommonModule, DatePipe, DecimalPipe, UserSubSidebarComponent, SkeletonComponent],
   template: `
     <div class="row g-3">
       <div class="col-lg-3">
@@ -24,7 +24,7 @@ import { UserSubSidebarComponent } from '../../../shared';
         <div class="card p-3">
           <h1 class="h5 mb-3">مدفوعات المستخدم {{ user()?.fullName ? '— ' + user()!.fullName : '' }}</h1>
           @if (loading()) {
-            <div class="text-center text-muted py-4">جاري التحميل...</div>
+            <app-skeleton variant="table" [rows]="4" [columns]="5" />
           } @else if ((user()?.payments?.length ?? 0) === 0) {
             <div class="text-center text-muted py-4">لا توجد مدفوعات مسجلة</div>
           } @else {

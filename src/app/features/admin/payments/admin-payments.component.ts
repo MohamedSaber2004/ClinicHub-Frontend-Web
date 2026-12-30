@@ -11,12 +11,12 @@ import type {
   ClinicPaymentsSummaryDto,
   PaymentStatsDto,
 } from '../../../core/models';
-import { PaginationComponent, ToastService } from '../../../shared';
+import { PaginationComponent, SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -132,7 +132,7 @@ import { PaginationComponent, ToastService } from '../../../shared';
       <!-- Payments Table -->
       <div class="card p-3 mb-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري تحميل المعاملات...</div>
+          <app-skeleton variant="table" [rows]="6" [columns]="8" ariaLabel="جاري تحميل المعاملات..." />
         } @else if (payments().length === 0) {
           <div class="text-center text-muted py-4">لا توجد معاملات مطابقة</div>
         } @else {
@@ -295,7 +295,7 @@ export class AdminPaymentsComponent implements OnInit {
   readonly stats = signal<PaymentStatsDto | null>(null);
   readonly clinicsSummary = signal<ClinicPaymentsSummaryDto[]>([]);
   readonly clinics = signal<ClinicLookupDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly savingFee = signal<boolean>(false);
   readonly showManualModal = signal<boolean>(false);

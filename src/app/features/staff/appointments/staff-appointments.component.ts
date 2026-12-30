@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { PagginatedResult, StaffAppointmentDto } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services';
 import {
   NormalizedStaffAppointment,
@@ -18,7 +18,7 @@ import {
 @Component({
   selector: 'app-staff-appointments',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule, PaginationComponent],
+  imports: [RouterLink, ReactiveFormsModule, PaginationComponent, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -106,7 +106,7 @@ import {
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="7" class="table-empty">جاري تحميل المواعيد...</td>
+                <td colspan="7" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="7" ariaLabel="جاري تحميل المواعيد..." /></td>
               </tr>
             } @else if (appointments().length === 0) {
               <tr>

@@ -3,12 +3,12 @@ import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminApiService } from '../services/admin-api.service';
 import { PlanFeatureMap, type PlanDto } from '../../../core/models';
-import { ToastService } from '../../../shared';
+import { SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-subscriptions',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DecimalPipe],
+  imports: [CommonModule, ReactiveFormsModule, DecimalPipe, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -22,7 +22,7 @@ import { ToastService } from '../../../shared';
       </div>
 
       @if (loading()) {
-        <div class="card p-4 text-center text-muted">جاري تحميل الباقات...</div>
+        <app-skeleton variant="card" [count]="3" ariaLabel="جاري تحميل الباقات..." />
       } @else if (plans().length === 0) {
         <div class="card p-4 text-center text-muted">لا توجد باقات متاحة</div>
       } @else {
@@ -123,7 +123,7 @@ export class AdminSubscriptionsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   readonly plans = signal<PlanDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly editing = signal<PlanDto | null>(null);
 

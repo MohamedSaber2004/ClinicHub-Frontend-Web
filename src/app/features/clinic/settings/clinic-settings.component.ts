@@ -20,14 +20,14 @@ import { MediaType, type ClinicDetailsDto, type SpecializationDto } from '../../
 import { AttachmentService } from '../../../core/services/attachment.service';
 import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import { SpecializationService } from '../../../core/services/specialization.service';
-import { ImageFallbackDirective } from '../../../shared';
+import { ImageFallbackDirective, SkeletonComponent } from '../../../shared';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ClinicApiService } from '../services/clinic-api.service';
 
 @Component({
   selector: 'app-clinic-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, DecimalPipe, ImageFallbackDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, DecimalPipe, ImageFallbackDirective, SkeletonComponent],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -52,7 +52,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 
       @if (loading()) {
         <div class="empty-state">
-          <p class="empty-desc">جاري تحميل إعدادات العيادة...</p>
+          <app-skeleton variant="profile" ariaLabel="جاري تحميل إعدادات العيادة..." />
         </div>
       } @else {
         <form [formGroup]="form" (ngSubmit)="saveSettings()" class="co-form">

@@ -102,7 +102,7 @@ import { ModalService } from '../../../shared/services';
           <a routerLink="/staff/appointments" class="btn btn-ghost btn-sm">إلغاء</a>
           <button type="submit" class="btn btn-primary" [disabled]="submitting()">
             @if (submitting()) {
-              <span class="spinner-border spinner-border-sm me-1"></span> جاري التسجيل...
+              جاري التسجيل...
             } @else {
               <i class="bi bi-save"></i> تسجيل المريض
             }

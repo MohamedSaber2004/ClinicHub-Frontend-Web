@@ -3,12 +3,12 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { AdminApiService } from '../services/admin-api.service';
 import type { AdminUserOverviewDto } from '../../../core/models';
-import { UserSubSidebarComponent } from '../../../shared';
+import { SkeletonComponent, UserSubSidebarComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-user-requests',
   standalone: true,
-  imports: [CommonModule, DatePipe, UserSubSidebarComponent],
+  imports: [CommonModule, DatePipe, UserSubSidebarComponent, SkeletonComponent],
   template: `
     <div class="row g-3">
       <div class="col-lg-3">
@@ -24,7 +24,7 @@ import { UserSubSidebarComponent } from '../../../shared';
         <div class="card p-3">
           <h1 class="h5 mb-3">الطلبات {{ user()?.fullName ? '— ' + user()!.fullName : '' }}</h1>
           @if (loading()) {
-            <div class="text-center text-muted py-4">جاري التحميل...</div>
+            <app-skeleton variant="table" [rows]="4" [columns]="4" />
           } @else if ((user()?.requests?.length ?? 0) === 0) {
             <div class="text-center text-muted py-4">لا توجد طلبات مسجلة</div>
           } @else {

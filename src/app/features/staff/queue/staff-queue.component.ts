@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { PagginatedResult, StaffQueueItemDto } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services';
 import {
   NormalizedStaffQueueItem,
@@ -15,7 +15,7 @@ import {
 @Component({
   selector: 'app-staff-queue',
   standalone: true,
-  imports: [RouterLink, PaginationComponent],
+  imports: [RouterLink, PaginationComponent, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -146,7 +146,7 @@ import {
 
       @if (loading()) {
         <div class="empty-state ds-queue-empty">
-          <p>جاري تحميل الطابور...</p>
+          <div class="p-3"><app-skeleton variant="list" [count]="5" ariaLabel="جاري تحميل الطابور..." /></div>
         </div>
       } @else if (queueItems().length === 0) {
         <div class="empty-state ds-queue-empty">

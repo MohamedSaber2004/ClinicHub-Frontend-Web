@@ -4,12 +4,12 @@ import { ActivatedRoute } from '@angular/router';
 import { AdminApiService } from '../services/admin-api.service';
 import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import type { AdminUserOverviewDto } from '../../../core/models';
-import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared';
+import { ImageFallbackDirective, SkeletonComponent, UserSubSidebarComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-user-overview',
   standalone: true,
-  imports: [CommonModule, DatePipe, DecimalPipe, ImageFallbackDirective, UserSubSidebarComponent],
+  imports: [CommonModule, DatePipe, DecimalPipe, ImageFallbackDirective, UserSubSidebarComponent, SkeletonComponent],
   template: `
     <div class="row g-3">
       <div class="col-lg-3">
@@ -23,7 +23,7 @@ import { ImageFallbackDirective, UserSubSidebarComponent } from '../../../shared
 
       <div class="col-lg-9">
         @if (loading()) {
-          <div class="card p-4 text-center text-muted">جاري تحميل بيانات المستخدم...</div>
+          <app-skeleton variant="profile" ariaLabel="جاري تحميل بيانات المستخدم..." />
         } @else if (errorMessage()) {
           <div class="alert alert-danger">{{ errorMessage() }}</div>
         } @else if (user()) {

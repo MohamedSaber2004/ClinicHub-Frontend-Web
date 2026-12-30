@@ -5,12 +5,12 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AdminApiService } from '../services/admin-api.service';
 import type { ClinicLookupDto, PlanDto, SubscriptionDto } from '../../../core/models';
-import { PaginationComponent, ToastService } from '../../../shared';
+import { PaginationComponent, SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-subscription-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -61,7 +61,7 @@ import { PaginationComponent, ToastService } from '../../../shared';
 
       <div class="card p-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري التحميل...</div>
+          <app-skeleton variant="table" [rows]="5" [columns]="7" />
         } @else if (subscriptions().length === 0) {
           <div class="text-center text-muted py-4">لا توجد اشتراكات مطابقة</div>
         } @else {
@@ -207,7 +207,7 @@ export class AdminSubscriptionManagementComponent implements OnInit {
   readonly subscriptions = signal<SubscriptionDto[]>([]);
   readonly plans = signal<PlanDto[]>([]);
   readonly clinics = signal<ClinicLookupDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
 
   readonly statusFilter = signal<string>('');

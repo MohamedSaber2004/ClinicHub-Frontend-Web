@@ -2,12 +2,12 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { AdminApiService } from '../services/admin-api.service';
 import type { NotificationDto } from '../../../core/models';
-import { PaginationComponent } from '../../../shared';
+import { PaginationComponent, SkeletonComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-notifications',
   standalone: true,
-  imports: [CommonModule, DatePipe, PaginationComponent],
+  imports: [CommonModule, DatePipe, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -26,7 +26,7 @@ import { PaginationComponent } from '../../../shared';
 
       <div class="card p-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري تحميل الإشعارات...</div>
+          <app-skeleton variant="list" [count]="5" ariaLabel="جاري تحميل الإشعارات..." />
         } @else if (notifications().length === 0) {
           <div class="text-center text-muted py-4">لا توجد إشعارات</div>
         } @else {
@@ -70,7 +70,7 @@ export class AdminNotificationsComponent implements OnInit {
   private readonly adminApi = inject(AdminApiService);
 
   readonly notifications = signal<NotificationDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
   readonly pageNumber = signal<number>(1);
   readonly pageSize = signal<number>(20);

@@ -4,12 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '../services/admin-api.service';
 import type { PaymentDetailDto } from '../../../core/models';
-import { ToastService } from '../../../shared';
+import { SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-payment-details',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DatePipe, DecimalPipe],
+  imports: [CommonModule, FormsModule, RouterLink, DatePipe, DecimalPipe, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -34,7 +34,7 @@ import { ToastService } from '../../../shared';
       </div>
 
       @if (loading()) {
-        <div class="card p-4 text-center text-muted">جاري تحميل التفاصيل...</div>
+        <app-skeleton variant="detail" ariaLabel="جاري تحميل التفاصيل..." />
       } @else if (errorMessage()) {
         <div class="alert alert-danger">{{ errorMessage() }}</div>
       } @else if (detail()) {

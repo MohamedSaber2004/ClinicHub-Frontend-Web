@@ -3,12 +3,12 @@ import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdminApiService } from '../services/admin-api.service';
 import type { PlanDto } from '../../../core/models';
-import { ModalService, ToastService } from '../../../shared';
+import { ModalService, SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-plan-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DecimalPipe],
+  imports: [CommonModule, ReactiveFormsModule, DecimalPipe, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -29,7 +29,7 @@ import { ModalService, ToastService } from '../../../shared';
 
       <div class="card p-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري التحميل...</div>
+          <app-skeleton variant="table" [rows]="4" [columns]="7" />
         } @else if (plans().length === 0) {
           <div class="text-center text-muted py-4">لا توجد خطط</div>
         } @else {
@@ -154,7 +154,7 @@ export class AdminPlanManagementComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   readonly plans = signal<PlanDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly showModal = signal<boolean>(false);
   readonly editing = signal<PlanDto | null>(null);

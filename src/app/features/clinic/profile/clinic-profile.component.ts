@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { UserProfileDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services/modal.service';
 
 @Component({
   selector: 'app-clinic-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, SkeletonComponent],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -29,7 +30,7 @@ import { ModalService } from '../../../shared/services/modal.service';
 
       @if (loading()) {
         <div class="empty-state">
-          <p class="empty-desc">جاري تحميل الملف الشخصي...</p>
+          <app-skeleton variant="profile" ariaLabel="جاري تحميل الملف الشخصي..." />
         </div>
       } @else {
         <div class="detail-card settings-card co-section">

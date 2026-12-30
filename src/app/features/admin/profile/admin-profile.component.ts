@@ -4,12 +4,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AttachmentService } from '../../../core/services/attachment.service';
 import { MediaType } from '../../../core/models';
-import { ImageFallbackDirective, ToastService } from '../../../shared';
+import { ImageFallbackDirective, SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ImageFallbackDirective],
+  imports: [CommonModule, ReactiveFormsModule, ImageFallbackDirective, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -24,7 +24,7 @@ import { ImageFallbackDirective, ToastService } from '../../../shared';
 
       <div class="card p-4">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري تحميل البيانات...</div>
+          <app-skeleton variant="profile" ariaLabel="جاري تحميل البيانات..." />
         } @else {
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="d-flex align-items-center gap-3 mb-4">

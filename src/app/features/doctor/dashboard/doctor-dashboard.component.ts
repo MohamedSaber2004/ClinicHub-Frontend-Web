@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { DoctorAppointmentDto, DoctorDashboardStatsDto } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services';
 import {
   appointmentRowState,
@@ -20,7 +21,7 @@ import {
 @Component({
   selector: 'app-doctor-dashboard',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -126,7 +127,7 @@ import {
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="5" class="table-empty">جاري تحميل المواعيد...</td>
+                <td colspan="5" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل المواعيد..." /></td>
               </tr>
             } @else if (recentAppointments().length === 0) {
               <tr>

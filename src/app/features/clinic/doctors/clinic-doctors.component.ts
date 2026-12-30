@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { DoctorDto, SpecializationDto } from '../../../core/models';
 import { SpecializationService } from '../../../core/services/specialization.service';
+import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ImageFallbackDirective } from '../../../shared/directives/image-fallback.directive';
 import { ModalService } from '../../../shared/services/modal.service';
@@ -14,7 +15,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 @Component({
   selector: 'app-clinic-doctors',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, ImageFallbackDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, ImageFallbackDirective, SkeletonComponent],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -131,9 +132,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
         </div>
 
         @if (loading()) {
-          <div class="empty-state">
-            <p class="empty-desc">جاري تحميل قائمة الأطباء...</p>
-          </div>
+          <div class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="6" ariaLabel="جاري تحميل قائمة الأطباء..." /></div>
         } @else if (doctors().length === 0) {
           <div class="empty-state">
             <div class="icon-wrapper icon-wrapper--primary">

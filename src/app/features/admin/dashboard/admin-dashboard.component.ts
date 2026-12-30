@@ -13,6 +13,7 @@ import { Chart, registerables } from 'chart.js';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AdminApiService } from '../services/admin-api.service';
+import { SkeletonComponent } from '../../../shared';
 import type {
   AdminDashboardStatsDto,
   AppointmentsSummaryPointDto,
@@ -29,7 +30,7 @@ type RangeDays = 7 | 30 | 90;
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, DecimalPipe],
+  imports: [CommonModule, RouterLink, DecimalPipe, SkeletonComponent],
   template: `
     <div class="admin-dashboard-page">
       <div class="page-header">
@@ -70,7 +71,7 @@ type RangeDays = 7 | 30 | 90;
       }
 
       @if (loading() && !stats()) {
-        <div class="card p-4 text-center text-muted">جاري تحميل مؤشرات لوحة التحكم...</div>
+        <app-skeleton variant="dashboard" ariaLabel="جاري تحميل مؤشرات لوحة التحكم..." />
       } @else {
         <!-- KPI Cards -->
         <div class="stats-grid">
@@ -245,7 +246,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   readonly rangeOptions: RangeDays[] = [7, 30, 90];
   readonly days = signal<RangeDays>(30);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
 
   readonly stats = signal<AdminDashboardStatsDto | null>(null);

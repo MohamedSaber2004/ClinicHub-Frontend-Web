@@ -22,13 +22,14 @@ import {
   ImageFallbackDirective,
   ModalService,
   PaginationComponent,
+  SkeletonComponent,
   ToastService,
 } from '../../../shared';
 
 @Component({
   selector: 'app-admin-clinics',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, ImageFallbackDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, SkeletonComponent, ImageFallbackDirective],
   template: `
     <div>
       <div class="page-header">
@@ -74,7 +75,7 @@ import {
 
       <div class="card p-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري تحميل العيادات...</div>
+          <app-skeleton variant="table" [rows]="6" [columns]="6" ariaLabel="جاري تحميل العيادات..." />
         } @else if (clinics().length === 0) {
           <div class="text-center text-muted py-4">لا توجد عيادات مطابقة</div>
         } @else {
@@ -270,7 +271,7 @@ export class AdminClinicsComponent implements OnInit {
 
   readonly clinics = signal<ClinicManagementDto[]>([]);
   readonly specializations = signal<SpecializationDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly showCreateModal = signal<boolean>(false);
 

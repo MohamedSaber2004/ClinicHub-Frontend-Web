@@ -5,12 +5,13 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import type { AppointmentPaymentDto, AppointmentRevenueStatsDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { ClinicApiService } from '../services/clinic-api.service';
 
 @Component({
   selector: 'app-clinic-appointment-revenue',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DecimalPipe],
+  imports: [CommonModule, FormsModule, RouterLink, DecimalPipe, SkeletonComponent],
   template: `
     <div class="page-header cm-page-head">
       <div>
@@ -130,7 +131,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="7" class="table-empty cm-empty-row">جاري تحميل الإيرادات...</td>
+                <td colspan="7" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="7" ariaLabel="جاري تحميل الإيرادات..." /></td>
               </tr>
             } @else if (revenues().length === 0) {
               <tr>

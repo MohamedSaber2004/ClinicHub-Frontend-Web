@@ -8,3 +8,4 @@ export * from './star-rating/star-rating.component';
 export * from './subscription-banner/subscription-banner.component';
 export * from './notification-bell/notification-bell.component';
 export * from './user-sub-sidebar/user-sub-sidebar.component';
+export * from './skeleton/skeleton.component';

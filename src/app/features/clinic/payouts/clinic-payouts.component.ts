@@ -8,6 +8,7 @@ import type {
   ClinicPayoutSummaryDto,
   PayoutItemDto,
 } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ClinicApiService } from '../services/clinic-api.service';
@@ -38,7 +39,7 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
 @Component({
   selector: 'app-clinic-payouts',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DatePipe, DecimalPipe, PaginationComponent],
+  imports: [CommonModule, ReactiveFormsModule, DatePipe, DecimalPipe, PaginationComponent, SkeletonComponent],
   template: `
     <div class="page-header cm-page-head">
       <div>
@@ -194,30 +195,72 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
             <i class="bi bi-pencil-square"></i>
             {{ account() ? 'تحديث بيانات الحساب البنكي' : 'إضافة حساب بنكي جديد' }}
           </h6>
-          <form id="payoutAccountForm" [formGroup]="accountForm" (ngSubmit)="saveAccount()" class="cm-form-shell">
-            <div class="co-fields">
-              <div class="form-group co-field--6">
-                <label class="form-label" for="poHolderName">اسم صاحب الحساب</label>
-                <input id="poHolderName" type="text" class="form-input" formControlName="holderName" />
+          <form id="payoutAccountForm" [formGroup]="accountForm" (ngSubmit)="saveAccount()" class="po-form-shell" novalidate>
+            <div class="po-form-grid">
+              <div class="form-group po-field po-field--half">
+                <label class="form-label" for="poHolderName">اسم صاحب الحساب <span class="po-req" aria-hidden="true">*</span></label>
+                <input
+                  id="poHolderName"
+                  type="text"
+                  class="form-input"
+                  formControlName="holderName"
+                  placeholder="الاسم كما هو مسجل في البنك"
+                  [class.is-invalid]="accountForm.controls.holderName.touched && accountForm.controls.holderName.invalid"
+                />
+                @if (accountForm.controls.holderName.touched && accountForm.controls.holderName.hasError('required')) {
+                  <span class="field-error">يرجى إدخال اسم صاحب الحساب</span>
+                }
               </div>
-              <div class="form-group co-field--6">
-                <label class="form-label" for="poNationalId">الرقم القومي (14 رقم)</label>
-                <input id="poNationalId" type="text" class="form-input cm-money-input" formControlName="nationalId" maxlength="14" dir="ltr" />
+              <div class="form-group po-field po-field--half">
+                <label class="form-label" for="poNationalId">الرقم القومي (14 رقم) <span class="po-req" aria-hidden="true">*</span></label>
+                <input
+                  id="poNationalId"
+                  type="text"
+                  inputmode="numeric"
+                  class="form-input cm-money-input"
+                  formControlName="nationalId"
+                  maxlength="14"
+                  dir="ltr"
+                  placeholder="29901011234567"
+                  [class.is-invalid]="accountForm.controls.nationalId.touched && accountForm.controls.nationalId.invalid"
+                />
+                @if (accountForm.controls.nationalId.touched && accountForm.controls.nationalId.invalid) {
+                  <span class="field-error">يجب إدخال الرقم القومي مكوناً من 14 رقماً</span>
+                }
               </div>
-              <div class="form-group co-field--4">
-                <label class="form-label" for="poBankCode">البنك</label>
-                <select id="poBankCode" class="form-select" formControlName="bankCode">
+              <div class="form-group po-field po-field--third">
+                <label class="form-label" for="poBankCode">البنك <span class="po-req" aria-hidden="true">*</span></label>
+                <select
+                  id="poBankCode"
+                  class="form-select"
+                  formControlName="bankCode"
+                  [class.is-invalid]="accountForm.controls.bankCode.touched && accountForm.controls.bankCode.invalid"
+                >
                   <option value="">اختر البنك</option>
                   @for (b of banks; track b.code) {
                     <option [value]="b.code">{{ b.name }} ({{ b.code }})</option>
                   }
                 </select>
+                @if (accountForm.controls.bankCode.touched && accountForm.controls.bankCode.hasError('required')) {
+                  <span class="field-error">يرجى اختيار البنك</span>
+                }
               </div>
-              <div class="form-group co-field--4">
-                <label class="form-label" for="poAccountNumber">رقم الحساب / IBAN</label>
-                <input id="poAccountNumber" type="text" class="form-input cm-money-input" formControlName="accountNumber" dir="ltr" />
+              <div class="form-group po-field po-field--third">
+                <label class="form-label" for="poAccountNumber">رقم الحساب / IBAN <span class="po-req" aria-hidden="true">*</span></label>
+                <input
+                  id="poAccountNumber"
+                  type="text"
+                  class="form-input cm-money-input"
+                  formControlName="accountNumber"
+                  dir="ltr"
+                  placeholder="EG00 0000 0000 0000 0000 0000 0000"
+                  [class.is-invalid]="accountForm.controls.accountNumber.touched && accountForm.controls.accountNumber.invalid"
+                />
+                @if (accountForm.controls.accountNumber.touched && accountForm.controls.accountNumber.hasError('required')) {
+                  <span class="field-error">يرجى إدخال رقم الحساب أو IBAN</span>
+                }
               </div>
-              <div class="form-group co-field--4">
+              <div class="form-group po-field po-field--third">
                 <label class="form-label" for="poTxType">نوع التحويل</label>
                 <select id="poTxType" class="form-select" formControlName="bankTransactionType">
                   <option value="cash_transfer">تحويل نقدي</option>
@@ -227,7 +270,7 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
                 </select>
               </div>
             </div>
-            <div class="cm-form-actions po-form-actions">
+            <div class="po-form-actions">
               <button type="submit" class="btn btn-primary" [disabled]="saving()">
                 <i class="bi bi-check2"></i>
                 {{ saving() ? 'جاري الحفظ...' : 'حفظ بيانات الحساب' }}
@@ -263,7 +306,7 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="5" class="table-empty cm-empty-row">جاري تحميل سجل التحويلات...</td>
+                <td colspan="5" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل سجل التحويلات..." /></td>
               </tr>
             } @else if (history().length === 0) {
               <tr>
@@ -473,15 +516,101 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
       color: var(--clr-text-primary);
     }
 
+    .po-form-shell {
+      width: 100%;
+    }
+
+    .po-form-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-4);
+      align-items: start;
+    }
+
+    .po-field {
+      margin-bottom: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .po-field--half {
+      grid-column: span 3;
+    }
+
+    .po-field--third {
+      grid-column: span 2;
+    }
+
+    .po-field .form-label {
+      margin-bottom: 0;
+      font-weight: var(--fw-semibold);
+      color: var(--clr-text-primary);
+    }
+
+    .po-req {
+      color: var(--clr-danger, #dc2626);
+      margin-inline-start: 2px;
+    }
+
+    .po-field .form-input,
+    .po-field .form-select {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .po-field .field-error {
+      margin: 0;
+      font-size: var(--fs-xs, 0.78rem);
+      line-height: 1.4;
+    }
+
     .po-form-actions {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      justify-content: flex-start;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      margin-top: var(--space-5);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--clr-border-subtle);
     }
 
     @media (max-width: 1100px) {
       .po-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .po-field--third {
+        grid-column: span 3;
+      }
+
+      .po-field--third:last-child {
+        grid-column: span 6;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .po-form-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
+      }
+
+      .po-field--half,
+      .po-field--third,
+      .po-field--third:last-child {
+        grid-column: span 1;
+      }
+
+      .po-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .po-form-actions .btn {
+        width: 100%;
+        justify-content: center;
       }
     }
 
@@ -492,6 +621,12 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
 
       .po-hero {
         padding: var(--space-4);
+      }
+
+      .po-hero-actions,
+      .po-hero-actions .btn {
+        width: 100%;
+        justify-content: center;
       }
     }
   `],

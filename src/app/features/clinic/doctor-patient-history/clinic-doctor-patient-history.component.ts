@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import type { PatientAssessmentDto, PatientHistoryDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ClinicApiService } from '../services/clinic-api.service';
@@ -12,7 +13,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 @Component({
   selector: 'app-clinic-doctor-patient-history',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, SkeletonComponent],
   template: `
     <div class="assessment-wrapper">
       <div class="assessment-toolbar page-header cm-page-head">
@@ -42,9 +43,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
       }
 
       @if (loading()) {
-        <div class="empty-state">
-          <p class="empty-desc">جاري تحميل بيانات المريض والتاريخ الطبي...</p>
-        </div>
+        <div class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="4" ariaLabel="جاري تحميل بيانات المريض والتاريخ الطبي..." /></div>
       } @else {
         <!-- Assessment Summary -->
         <div class="assessment-sheet">

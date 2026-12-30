@@ -4,12 +4,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SpecializationService } from '../../../core/services/specialization.service';
 import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import type { SpecializationDto } from '../../../core/models';
-import { ImageFallbackDirective } from '../../../shared';
+import { ImageFallbackDirective, SkeletonComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-specialization-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, ImageFallbackDirective],
+  imports: [CommonModule, RouterLink, ImageFallbackDirective, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -28,7 +28,7 @@ import { ImageFallbackDirective } from '../../../shared';
       </div>
 
       @if (loading()) {
-        <div class="card p-4 text-center text-muted">جاري التحميل...</div>
+        <app-skeleton variant="detail" />
       } @else if (errorMessage()) {
         <div class="alert alert-danger">{{ errorMessage() }}</div>
       } @else if (spec()) {

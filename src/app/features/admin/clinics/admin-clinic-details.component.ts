@@ -16,6 +16,7 @@ import { MediaType, type ClinicDetailsDto, type SpecializationDto } from '../../
 import {
   ImageFallbackDirective,
   ModalService,
+  SkeletonComponent,
   StarRatingComponent,
   ToastService,
 } from '../../../shared';
@@ -31,12 +32,13 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
     RouterLink,
     DatePipe,
     ImageFallbackDirective,
+    SkeletonComponent,
     StarRatingComponent,
   ],
   template: `
     <div class="ad-page">
       @if (loading()) {
-        <div class="card p-4 text-center text-muted">جاري تحميل تفاصيل العيادة...</div>
+        <app-skeleton variant="detail" ariaLabel="جاري تحميل تفاصيل العيادة..." />
       } @else if (errorMessage()) {
         <div class="alert alert-danger">{{ errorMessage() }}</div>
       } @else if (clinic()) {
@@ -148,7 +150,7 @@ type ClinicTab = 'overview' | 'doctors' | 'staff' | 'ratings';
                 </div>
                 <div class="stat-card stat-card--info">
                   <div class="stat-info">
-                    <span class="stat-value" dir="ltr">{{ clinic()!.totalRatings ?? 0 }}</span>
+                    <span class="stat-value" dir="ltr">{{ clinic()!.totalRatings }}</span>
                     <span class="stat-label">إجمالي التقييمات</span>
                   </div>
                   <div class="icon-wrapper icon-wrapper--blue">

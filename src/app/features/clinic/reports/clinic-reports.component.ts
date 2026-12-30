@@ -3,13 +3,14 @@ import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { ClinicOperationalReportDto, DoctorDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ClinicApiService } from '../services/clinic-api.service';
 
 @Component({
   selector: 'app-clinic-reports',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe],
+  imports: [CommonModule, FormsModule, DecimalPipe, SkeletonComponent],
   template: `
     <div class="co-page co-reports">
       <div class="page-header co-page-head">
@@ -78,9 +79,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
       }
 
       @if (loading()) {
-        <div class="empty-state">
-          <p class="empty-desc">جاري تحميل التقرير التشغيلي...</p>
-        </div>
+        <div class="p-3"><app-skeleton variant="dashboard" ariaLabel="جاري تحميل التقرير التشغيلي..." /></div>
       } @else if (report(); as r) {
         <!-- Operational KPI Statistics Grid -->
         <div class="stats-grid co-stats stagger">

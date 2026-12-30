@@ -3,13 +3,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import type { DoctorPatientDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ClinicApiService } from '../services/clinic-api.service';
 
 @Component({
   selector: 'app-clinic-doctor-patients',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, SkeletonComponent],
   template: `
     <div class="page-header cm-page-head">
       <div>
@@ -57,7 +58,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="5" class="table-empty cm-empty-row">جاري تحميل قائمة المرضى...</td>
+                <td colspan="5" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل قائمة المرضى..." /></td>
               </tr>
             } @else if (patients().length === 0) {
               <tr>

@@ -7,12 +7,12 @@ import {
   VerificationStatus,
   type UserVerificationDto,
 } from '../../../core/models';
-import { ModalService, PaginationComponent, ToastService } from '../../../shared';
+import { ModalService, PaginationComponent, SkeletonComponent, ToastService } from '../../../shared';
 
 @Component({
   selector: 'app-admin-pending-clinics',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, DatePipe, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -53,9 +53,8 @@ import { ModalService, PaginationComponent, ToastService } from '../../../shared
             <tbody>
               @if (loading()) {
                 <tr>
-                  <td colspan="7" class="text-center text-muted py-5">
-                    <span class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></span>
-                    جاري تحميل الطلبات...
+                  <td colspan="7" class="p-3">
+                    <app-skeleton variant="table" [rows]="5" [columns]="7" ariaLabel="جاري تحميل الطلبات..." />
                   </td>
                 </tr>
               } @else if (pendingRequests().length === 0) {
@@ -177,7 +176,7 @@ export class AdminPendingClinicsComponent implements OnInit {
   readonly VerificationStatus = VerificationStatus;
 
   readonly pendingRequests = signal<UserVerificationDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly busyUserId = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
 

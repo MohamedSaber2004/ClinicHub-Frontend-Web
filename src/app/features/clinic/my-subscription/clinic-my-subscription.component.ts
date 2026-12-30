@@ -13,12 +13,13 @@ import type {
 import { PlanService } from '../../../core/services/plan.service';
 import { SubscriptionService } from '../../../core/services/subscription.service';
 import { RefundDisplay, getCancellationMessage } from '../../../core/utils';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services/modal.service';
 
 @Component({
   selector: 'app-clinic-my-subscription',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, DatePipe, DecimalPipe, SkeletonComponent],
   template: `
     <div class="page-header cm-page-head">
       <div>
@@ -48,7 +49,7 @@ import { ModalService } from '../../../shared/services/modal.service';
       </div>
     } @else if (loading()) {
       <div class="empty-state">
-        <p class="empty-desc">جاري تحميل بيانات الاشتراك...</p>
+        <app-skeleton variant="detail" ariaLabel="جاري تحميل بيانات الاشتراك..." />
       </div>
     } @else if (!subscription()) {
       <div class="subscription-empty-state cm-subs-empty">

@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { PatientAssessmentDto, PatientHistoryDto } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService, ToastService } from '../../../shared/services';
 import {
   appointmentStatusClass,
@@ -17,7 +18,7 @@ import {
 @Component({
   selector: 'app-doctor-patient-history',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -52,7 +53,7 @@ import {
 
       @if (loading()) {
         <div class="surface ds-panel">
-          <p class="table-empty">جاري تحميل بيانات وتاريخ المريض...</p>
+          <div class="p-3"><app-skeleton variant="detail" ariaLabel="جاري تحميل بيانات وتاريخ المريض..." /></div>
         </div>
       } @else {
         <div class="assessment-sheet">
@@ -512,7 +513,7 @@ import {
               <button type="button" class="btn btn-outline-secondary" (click)="closeEditModal()">إلغاء</button>
               <button type="button" class="btn btn-primary" [disabled]="saving() || assessmentForm.invalid" (click)="saveAssessment()">
                 @if (saving()) {
-                  <span class="spinner-border spinner-border-sm me-1"></span> جاري الحفظ...
+                  جاري الحفظ...
                 } @else {
                   <i class="bi bi-check-circle"></i> حفظ التقييم وخطة العلاج
                 }

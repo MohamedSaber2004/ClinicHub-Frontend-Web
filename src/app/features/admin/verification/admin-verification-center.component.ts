@@ -8,13 +8,14 @@ import {
   ImageFallbackDirective,
   ModalService,
   PaginationComponent,
+  SkeletonComponent,
   ToastService,
 } from '../../../shared';
 
 @Component({
   selector: 'app-admin-verification-center',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, PaginationComponent, ImageFallbackDirective],
+  imports: [CommonModule, FormsModule, DatePipe, PaginationComponent, SkeletonComponent, ImageFallbackDirective],
   template: `
     <div>
       <div class="page-header">
@@ -39,10 +40,7 @@ import {
 
       <div class="card p-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">
-            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-            جاري تحميل طلبات التحقق...
-          </div>
+          <app-skeleton variant="card" [count]="4" ariaLabel="جاري تحميل طلبات التحقق..." />
         } @else if (requests().length === 0) {
           <div class="text-center text-muted py-4">
             <i class="bi bi-patch-check fs-2 d-block mb-2" aria-hidden="true"></i>
@@ -159,7 +157,7 @@ export class AdminVerificationCenterComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly requests = signal<UserVerificationDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
   readonly busyUserId = signal<string | null>(null);
 

@@ -17,6 +17,7 @@ import {
   ImageFallbackDirective,
   ModalService,
   PaginationComponent,
+  SkeletonComponent,
   ToastService,
 } from '../../../shared';
 
@@ -30,6 +31,7 @@ import {
     RouterLink,
     DatePipe,
     PaginationComponent,
+    SkeletonComponent,
     ImageFallbackDirective,
   ],
   template: `
@@ -114,9 +116,8 @@ import {
         </div>
 
         @if (loading()) {
-          <div class="text-center text-muted py-5">
-            <div class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></div>
-            جاري تحميل المستخدمين...
+          <div class="p-3">
+            <app-skeleton variant="table" [rows]="6" [columns]="5" ariaLabel="جاري تحميل المستخدمين..." />
           </div>
         } @else {
           <div class="table-responsive">
@@ -512,7 +513,7 @@ export class AdminUsersComponent implements OnInit {
 
   readonly users = signal<UserResponseDto[]>([]);
   readonly clinics = signal<ClinicLookupDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly sendingPush = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);

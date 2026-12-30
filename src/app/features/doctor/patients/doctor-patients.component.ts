@@ -5,13 +5,13 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { DoctorPatientDto, PagginatedResult } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, SkeletonComponent } from '../../../shared/components';
 import { dateOnly, genderLabel, nameInitial } from '../doctor-helpers';
 
 @Component({
   selector: 'app-doctor-patients',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule, PaginationComponent],
+  imports: [RouterLink, ReactiveFormsModule, PaginationComponent, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -77,7 +77,7 @@ import { dateOnly, genderLabel, nameInitial } from '../doctor-helpers';
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="5" class="table-empty">جاري تحميل قائمة المرضى...</td>
+                <td colspan="5" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل قائمة المرضى..." /></td>
               </tr>
             } @else if (patients().length === 0) {
               <tr>

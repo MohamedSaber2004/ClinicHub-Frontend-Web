@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import { extractApiErrorMessage } from '../../../core/utils';
-import { StarRatingComponent } from '../../../shared/components';
+import { SkeletonComponent, StarRatingComponent } from '../../../shared/components';
 import { dateOnly, nameInitial } from '../doctor-helpers';
 
 interface RatingItem {
@@ -17,7 +17,7 @@ interface RatingItem {
 @Component({
   selector: 'app-doctor-ratings',
   standalone: true,
-  imports: [StarRatingComponent],
+  imports: [StarRatingComponent, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -52,7 +52,7 @@ interface RatingItem {
       </div>
 
       @if (loading()) {
-        <p class="table-empty">جاري تحميل التقييمات...</p>
+        <div class="p-3"><app-skeleton variant="list" [count]="4" ariaLabel="جاري تحميل التقييمات..." /></div>
       } @else if (ratings().length === 0 && !errorMessage()) {
         <div class="empty-state">
           <div class="icon-wrapper icon-wrapper--amber">

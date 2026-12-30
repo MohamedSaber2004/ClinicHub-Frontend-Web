@@ -8,6 +8,7 @@ import type { AdDto, AdPackageDto } from '../../../core/models';
 import { MediaType } from '../../../core/models';
 import { AttachmentService } from '../../../core/services/attachment.service';
 import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
+import { SkeletonComponent } from '../../../shared/components';
 import { ImageFallbackDirective } from '../../../shared/directives/image-fallback.directive';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -16,7 +17,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 @Component({
   selector: 'app-clinic-marketing',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe, ImageFallbackDirective],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePipe, DecimalPipe, ImageFallbackDirective, SkeletonComponent],
   template: `
     <div class="page-header cm-page-head">
       <div>
@@ -130,7 +131,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
           <tbody>
             @if (loading()) {
               <tr>
-                <td colspan="7" class="table-empty cm-empty-row">جاري تحميل الإعلانات...</td>
+                <td colspan="7" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="7" ariaLabel="جاري تحميل الإعلانات..." /></td>
               </tr>
             } @else if (filteredAds().length === 0) {
               <tr>

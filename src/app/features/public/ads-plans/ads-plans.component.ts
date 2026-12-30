@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AdPackageDto } from '../../../core/models';
 import { AdService } from '../../../core/services/ad.service';
+import { SkeletonComponent } from '../../../shared/components';
 
 @Component({
   selector: 'app-ads-plans',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/public-plans.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -30,7 +31,7 @@ import { AdService } from '../../../core/services/ad.service';
 
         <div class="subscription-plans" id="adPlanCards">
           @if (loading()) {
-            <div class="text-center py-5 text-faint">جارٍ تحميل باقات الإعلانات...</div>
+            <app-skeleton variant="card" [count]="3" ariaLabel="جارٍ تحميل باقات الإعلانات..." />
           } @else if (activePackages().length === 0) {
             <div class="plans-empty text-center py-5">
               <div class="icon-wrapper icon-wrapper--primary icon-wrapper--lg mb-3 mx-auto">

@@ -11,14 +11,14 @@ import type {
   PlanDto,
   SubscriptionDto,
 } from '../../../core/models';
-import { ToastService } from '../../../shared';
+import { SkeletonComponent, ToastService } from '../../../shared';
 
 type AdsSubsTab = 'settings' | 'packages' | 'plans' | 'subs';
 
 @Component({
   selector: 'app-admin-ads-subscriptions',
   standalone: true,
-  imports: [CommonModule, FormsModule, DecimalPipe, RouterLink],
+  imports: [CommonModule, FormsModule, DecimalPipe, RouterLink, SkeletonComponent],
   template: `
     <div class="admin-ads-subs-page af-page">
       <div class="page-header">
@@ -86,9 +86,8 @@ type AdsSubsTab = 'settings' | 'packages' | 'plans' | 'subs';
       }
 
       @if (loading()) {
-        <div class="table-card p-5 text-center text-muted mb-3">
-          <span class="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></span>
-          جاري تحميل الإعلانات والاشتراكات...
+        <div class="table-card p-3 mb-3">
+          <app-skeleton variant="table" [rows]="6" [columns]="5" ariaLabel="جاري تحميل الإعلانات والاشتراكات..." />
         </div>
       } @else {
         <div class="nav nav-tabs mb-3" role="tablist">
@@ -384,7 +383,7 @@ export class AdminAdsSubscriptionsComponent implements OnInit {
   readonly packages = signal<AdPackageDto[]>([]);
   readonly plans = signal<PlanDto[]>([]);
   readonly subscriptions = signal<SubscriptionDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
 
   readonly globalSearch = signal<string>('');

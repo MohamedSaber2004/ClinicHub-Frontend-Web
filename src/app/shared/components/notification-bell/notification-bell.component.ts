@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SkeletonComponent } from '../skeleton/skeleton.component';
 
 export interface BellNotificationItem {
   id?: string;
@@ -25,7 +26,7 @@ export interface BellNotificationItem {
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, SkeletonComponent],
   template: `
     <div class="ch-bell" id="chBell">
       <button
@@ -57,7 +58,7 @@ export interface BellNotificationItem {
         <div class="ch-bell-header">الإشعارات</div>
         <div class="ch-bell-list" id="chBellList">
           @if (loading()) {
-            <div class="ch-bell-empty">جارٍ التحميل...</div>
+            <div class="p-2"><app-skeleton variant="list" [count]="3" ariaLabel="جارٍ التحميل..." /></div>
           } @else if (items().length === 0) {
             <div class="ch-bell-empty">لا توجد إشعارات</div>
           } @else {

@@ -4,13 +4,14 @@ import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { RatingDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { StarRatingComponent } from '../../../shared/components/star-rating/star-rating.component';
 import { ClinicApiService, type RatingsListResponse } from '../services/clinic-api.service';
 
 @Component({
   selector: 'app-clinic-ratings',
   standalone: true,
-  imports: [CommonModule, DatePipe, DecimalPipe, StarRatingComponent],
+  imports: [CommonModule, DatePipe, DecimalPipe, StarRatingComponent, SkeletonComponent],
   template: `
     <div class="co-page co-ratings">
       <div class="page-header co-page-head">
@@ -31,7 +32,7 @@ import { ClinicApiService, type RatingsListResponse } from '../services/clinic-a
       @if (loading()) {
         <div class="co-doc">
           <div class="empty-state">
-            <p class="empty-desc">جاري تحميل التقييمات...</p>
+            <app-skeleton variant="list" [count]="4" ariaLabel="جاري تحميل التقييمات..." />
           </div>
         </div>
       } @else {

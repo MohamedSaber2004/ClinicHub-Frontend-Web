@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { PagginatedResult } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, SkeletonComponent } from '../../../shared/components';
 import { formatArabicDateTime, notificationIcon } from '../doctor-helpers';
 
 interface NotificationItem {
@@ -19,7 +19,7 @@ interface NotificationItem {
 @Component({
   selector: 'app-doctor-notifications',
   standalone: true,
-  imports: [PaginationComponent],
+  imports: [PaginationComponent, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -41,7 +41,7 @@ interface NotificationItem {
 
       <div class="notif-card">
         @if (loading()) {
-          <div class="notif-empty">جاري تحميل الإشعارات...</div>
+          <div class="p-3"><app-skeleton variant="list" [count]="5" ariaLabel="جاري تحميل الإشعارات..." /></div>
         } @else if (notifications().length === 0) {
           <div class="notif-empty">لا توجد إشعارات</div>
         } @else {

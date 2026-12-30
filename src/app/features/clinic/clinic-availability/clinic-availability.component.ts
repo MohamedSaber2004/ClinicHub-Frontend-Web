@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { ClinicDetailsDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ToastService } from '../../../shared/services/toast.service';
 import { ClinicApiService } from '../services/clinic-api.service';
@@ -18,7 +19,7 @@ interface DaySchedule {
 @Component({
   selector: 'app-clinic-availability',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SkeletonComponent],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -99,9 +100,7 @@ interface DaySchedule {
         </div>
 
         @if (loading()) {
-          <div class="empty-state">
-            <p class="empty-desc">جاري تحميل جدول مواعيد العيادة...</p>
-          </div>
+          <div class="p-3"><app-skeleton variant="table" [rows]="7" [columns]="4" ariaLabel="جاري تحميل جدول مواعيد العيادة..." /></div>
         } @else {
           <div class="table-responsive">
             <table class="custom-table">

@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import type { DoctorAvailabilityWeekItem } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ClinicApiService } from '../services/clinic-api.service';
 
@@ -17,7 +18,7 @@ interface EditableSlot {
 @Component({
   selector: 'app-clinic-doctor-availability',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SkeletonComponent],
   template: `
     <div class="page-header cm-page-head cm-doc-head">
       <div>
@@ -70,7 +71,7 @@ interface EditableSlot {
       </p>
 
       @if (loading()) {
-        <div class="empty-state"><p class="empty-desc">جاري تحميل جدول الأطباء...</p></div>
+        <div class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="4" ariaLabel="جاري تحميل جدول الأطباء..." /></div>
       } @else if (rows().length === 0) {
         <div class="empty-state"><p class="empty-desc">لا توجد فترات عمل مضافة حالياً. اضغط "إضافة يوم" للبدء.</p></div>
       } @else {

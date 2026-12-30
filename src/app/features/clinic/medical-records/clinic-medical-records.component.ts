@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { DoctorDto, DoctorPatientDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -12,7 +13,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 @Component({
   selector: 'app-clinic-medical-records',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, SkeletonComponent],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -59,9 +60,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
         </form>
 
         @if (loading()) {
-          <div class="empty-state">
-            <p class="empty-desc">جاري تحميل سجلات المرضى...</p>
-          </div>
+          <div class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل سجلات المرضى..." /></div>
         } @else if (patients().length === 0) {
           <div class="empty-state">
             <div class="icon-wrapper icon-wrapper--primary">

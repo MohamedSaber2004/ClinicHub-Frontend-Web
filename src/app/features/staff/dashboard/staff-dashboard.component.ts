@@ -10,6 +10,7 @@ import type {
   StaffQueueItemDto,
 } from '../../../core/models';
 import { extractApiErrorMessage } from '../../../core/utils';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services';
 import {
   NormalizedStaffAppointment,
@@ -22,7 +23,7 @@ import {
 @Component({
   selector: 'app-staff-dashboard',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/doctor-staff.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -143,7 +144,7 @@ import {
         <a routerLink="/staff/appointments" [queryParams]="{ status: 'pending' }" class="btn btn-sm btn-secondary">عرض الكل</a>
       </div>
       @if (loadingPending()) {
-        <p class="table-empty">جاري تحميل الطلبات المعلقة...</p>
+        <div class="p-3"><app-skeleton variant="table" [rows]="4" [columns]="5" ariaLabel="جاري تحميل الطلبات المعلقة..." /></div>
       } @else if (pendingRequests().length === 0) {
         <p class="table-empty">لا توجد طلبات حجز تنتظر الموافقة</p>
       } @else {
@@ -229,7 +230,7 @@ import {
           <tbody>
             @if (loadingQueue()) {
               <tr>
-                <td colspan="5" class="table-empty">جاري تحميل طابور المرضى...</td>
+                <td colspan="5" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل طابور المرضى..." /></td>
               </tr>
             } @else if (queueItems().length === 0) {
               <tr>

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map } from 'rxjs';
+import { Observable, catchError, map, shareReplay, tap, throwError } from 'rxjs';
 import { ApiRoutes } from '../constants/api-routes';
 import type {
   AdDto,
@@ -17,6 +17,13 @@ import { buildParams, handleApiError, mapData, mapPaginated } from './api-http.u
 @Injectable({ providedIn: 'root' })
 export class AdService {
   private readonly http = inject(HttpClient);
+  private packagesCache$?: Observable<AdPackageDto[]>;
+  private allPackagesCache$?: Observable<AdPackageDto[]>;
+
+  clearPackagesCache(): void {
+    this.packagesCache$ = undefined;
+    this.allPackagesCache$ = undefined;
+  }
 
   getMyAds(clinicId: string, status?: number | null): Observable<AdDto[]> {
     const url =
@@ -28,9 +35,19 @@ export class AdService {
   }
 
   getPackages(): Observable<AdPackageDto[]> {
-    return this.http
-      .get<unknown>(ApiRoutes.ads.packages)
-      .pipe(mapData<AdPackageDto[]>('حدث خطأ في جلب باقات الإعلانات'));
+    if (!this.packagesCache$) {
+      this.packagesCache$ = this.http
+        .get<unknown>(ApiRoutes.ads.packages)
+        .pipe(
+          mapData<AdPackageDto[]>('حدث خطأ في جلب باقات الإعلانات'),
+          catchError((err) => {
+            this.packagesCache$ = undefined;
+            return throwError(() => err);
+          }),
+          shareReplay({ bufferSize: 1, refCount: false })
+        );
+    }
+    return this.packagesCache$;
   }
 
   createOrder(
@@ -69,26 +86,43 @@ export class AdService {
   }
 
   getAllPackages(): Observable<AdPackageDto[]> {
-    return this.http
-      .get<unknown>(ApiRoutes.adminAds.packages)
-      .pipe(mapData<AdPackageDto[]>('حدث خطأ في جلب باقات الإعلانات'));
+    if (!this.allPackagesCache$) {
+      this.allPackagesCache$ = this.http
+        .get<unknown>(ApiRoutes.adminAds.packages)
+        .pipe(
+          mapData<AdPackageDto[]>('حدث خطأ في جلب باقات الإعلانات'),
+          catchError((err) => {
+            this.allPackagesCache$ = undefined;
+            return throwError(() => err);
+          }),
+          shareReplay({ bufferSize: 1, refCount: false })
+        );
+    }
+    return this.allPackagesCache$;
   }
 
   createPackage(request: UpsertAdPackageRequest): Observable<AdPackageDto> {
     return this.http
       .post<unknown>(ApiRoutes.adminAds.packages, request)
-      .pipe(mapData<AdPackageDto>('حدث خطأ في إنشاء باقة الإعلان'));
+      .pipe(
+        mapData<AdPackageDto>('حدث خطأ في إنشاء باقة الإعلان'),
+        tap(() => this.clearPackagesCache())
+      );
   }
 
   updatePackage(id: string, request: UpsertAdPackageRequest): Observable<AdPackageDto> {
     return this.http
       .put<unknown>(ApiRoutes.adminAds.package(id), request)
-      .pipe(mapData<AdPackageDto>('حدث خطأ في تحديث باقة الإعلان'));
+      .pipe(
+        mapData<AdPackageDto>('حدث خطأ في تحديث باقة الإعلان'),
+        tap(() => this.clearPackagesCache())
+      );
   }
 
   deletePackage(id: string): Observable<boolean> {
     return this.http.delete<unknown>(ApiRoutes.adminAds.package(id)).pipe(
       map(() => true),
+      tap(() => this.clearPackagesCache()),
       catchError(handleApiError('حدث خطأ في حذف باقة الإعلان'))
     );
   }

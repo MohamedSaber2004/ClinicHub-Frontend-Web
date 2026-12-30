@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import type { DoctorAppointmentDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ToastService } from '../../../shared/services/toast.service';
@@ -10,7 +11,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 @Component({
   selector: 'app-clinic-doctor-appointments',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PaginationComponent],
+  imports: [CommonModule, ReactiveFormsModule, PaginationComponent, SkeletonComponent],
   template: `
     <div class="page-header cm-page-head">
       <div>
@@ -67,7 +68,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
           <tbody>
             @if (loading()) {
               <tr>
-                <td [attr.colspan]="hasDoctorInfo() ? 7 : 6" class="table-empty cm-empty-row">جاري تحميل المواعيد...</td>
+                <td [attr.colspan]="hasDoctorInfo() ? 7 : 6" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="hasDoctorInfo() ? 7 : 6" ariaLabel="جاري تحميل المواعيد..." /></td>
               </tr>
             } @else if (appointments().length === 0) {
               <tr>

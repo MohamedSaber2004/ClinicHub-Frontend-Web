@@ -125,7 +125,7 @@ import { initialChar } from '../staff-helpers';
               <button type="button" class="btn btn-secondary" (click)="closeEditModal()">إلغاء</button>
               <button type="button" class="btn btn-primary" [disabled]="saving() || profileForm.invalid" (click)="saveProfile()">
                 @if (saving()) {
-                  <span class="spinner-border spinner-border-sm me-1"></span> جاري الحفظ...
+                  جاري الحفظ...
                 } @else {
                   حفظ التغييرات
                 }

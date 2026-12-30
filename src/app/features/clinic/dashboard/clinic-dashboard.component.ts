@@ -20,6 +20,7 @@ import {
   PlanFeature,
   type RevenueTrendPointDto,
 } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { ClinicApiService } from '../services/clinic-api.service';
 
 Chart.register(...registerables);
@@ -27,7 +28,7 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-clinic-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, DecimalPipe],
+  imports: [CommonModule, RouterLink, DecimalPipe, SkeletonComponent],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -88,16 +89,7 @@ Chart.register(...registerables);
       }
 
       @if (loading()) {
-        <div class="stats-grid co-stats">
-          @for (_ of [1, 2, 3, 4]; track $index) {
-            <div class="stat-card co-stat">
-              <div class="stat-info co-stat-info">
-                <span class="skeleton-bar-shimmer cm-skeleton-line cm-skeleton-line--title"></span>
-                <span class="skeleton-bar-shimmer cm-skeleton-line cm-skeleton-line--sub"></span>
-              </div>
-            </div>
-          }
-        </div>
+        <app-skeleton variant="dashboard" ariaLabel="جاري تحميل لوحة تشغيل العيادات..." />
       } @else {
         <!-- Statistics Grid -->
         <div class="stats-grid co-stats stagger">

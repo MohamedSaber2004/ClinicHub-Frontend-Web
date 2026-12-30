@@ -4,12 +4,13 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ParsedPlanDto, PlanService } from '../../../core/services/plan.service';
 import { SubscriptionService } from '../../../core/services/subscription.service';
+import { SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services/modal.service';
 
 @Component({
   selector: 'app-subscriptions',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, SkeletonComponent],
   styleUrls: ['../../../../styles/pages/public-plans.css'],
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -30,7 +31,7 @@ import { ModalService } from '../../../shared/services/modal.service';
         }
 
         @if (loading()) {
-          <div class="text-center py-5 text-faint">جارٍ تحميل الباقات...</div>
+          <app-skeleton variant="card" [count]="3" ariaLabel="جارٍ تحميل الباقات..." />
         } @else if (plans().length === 0) {
           <div class="plans-empty text-center py-5">
             <h3 class="text-h3 mb-2">لا توجد باقات متاحة حالياً</h3>

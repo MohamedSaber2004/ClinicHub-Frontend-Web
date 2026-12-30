@@ -10,14 +10,14 @@ import type {
   PayoutBudgetDto,
   PayoutPreviewDto,
 } from '../../../core/models';
-import { ModalService, PaginationComponent, ToastService } from '../../../shared';
+import { ModalService, PaginationComponent, SkeletonComponent, ToastService } from '../../../shared';
 
 type PayoutTab = 'batches' | 'accounts' | 'eligibility';
 
 @Component({
   selector: 'app-admin-payouts',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, DecimalPipe, PaginationComponent],
+  imports: [CommonModule, FormsModule, DatePipe, DecimalPipe, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -89,9 +89,8 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
       }
 
       @if (loading()) {
-        <div class="card p-4 text-center text-muted mb-3">
-          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-          جاري تحميل بيانات التحويلات...
+        <div class="card p-3 mb-3">
+          <app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل بيانات التحويلات..." />
         </div>
       }
 
@@ -306,7 +305,7 @@ export class AdminPayoutsComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly tab = signal<PayoutTab>('batches');
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly errorMessage = signal<string | null>(null);
   readonly budget = signal<PayoutBudgetDto | null>(null);
   readonly preview = signal<PayoutPreviewDto | null>(null);

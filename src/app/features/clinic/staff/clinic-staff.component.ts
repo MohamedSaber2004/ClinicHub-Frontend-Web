@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { StaffDto } from '../../../core/models';
+import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ImageFallbackDirective } from '../../../shared/directives/image-fallback.directive';
 import { ModalService } from '../../../shared/services/modal.service';
@@ -13,7 +14,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
 @Component({
   selector: 'app-clinic-staff',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, DatePipe, PaginationComponent, ImageFallbackDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, DatePipe, PaginationComponent, ImageFallbackDirective, SkeletonComponent],
   template: `
     <div class="co-page">
       <div class="page-header co-page-head">
@@ -116,9 +117,7 @@ import { ClinicApiService } from '../services/clinic-api.service';
         </div>
 
         @if (loading()) {
-          <div class="empty-state">
-            <p class="empty-desc">جاري تحميل قائمة الموظفين...</p>
-          </div>
+          <div class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="6" ariaLabel="جاري تحميل قائمة الموظفين..." /></div>
         } @else if (staffList().length === 0) {
           <div class="empty-state">
             <div class="icon-wrapper icon-wrapper--primary">

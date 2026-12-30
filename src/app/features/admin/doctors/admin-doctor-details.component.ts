@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminApiService } from '../services/admin-api.service';
 import type { DoctorDto } from '../../../core/models';
-import { ImageFallbackDirective, StarRatingComponent } from '../../../shared';
+import { ImageFallbackDirective, SkeletonComponent, StarRatingComponent } from '../../../shared';
 
 @Component({
   selector: 'app-admin-doctor-details',
   standalone: true,
-  imports: [CommonModule, RouterLink, ImageFallbackDirective, StarRatingComponent],
+  imports: [CommonModule, RouterLink, ImageFallbackDirective, StarRatingComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -27,7 +27,7 @@ import { ImageFallbackDirective, StarRatingComponent } from '../../../shared';
       </div>
 
       @if (loading()) {
-        <div class="card p-4 text-center text-muted">جاري تحميل ملف الطبيب...</div>
+        <app-skeleton variant="detail" ariaLabel="جاري تحميل ملف الطبيب..." />
       } @else if (errorMessage()) {
         <div class="alert alert-danger">{{ errorMessage() }}</div>
       } @else if (doctor()) {

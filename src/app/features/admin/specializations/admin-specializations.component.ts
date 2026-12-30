@@ -9,13 +9,14 @@ import { MediaType, type SpecializationDto } from '../../../core/models';
 import {
   ModalService,
   PaginationComponent,
+  SkeletonComponent,
   ToastService,
 } from '../../../shared';
 
 @Component({
   selector: 'app-admin-specializations',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, SkeletonComponent],
   template: `
     <div>
       <div class="page-header">
@@ -59,7 +60,7 @@ import {
 
       <div class="card p-3">
         @if (loading()) {
-          <div class="text-center text-muted py-4">جاري التحميل...</div>
+          <app-skeleton variant="table" [rows]="6" [columns]="6" />
         } @else if (filteredItems().length === 0) {
           <div class="text-center text-muted py-4">لا توجد تخصصات مطابقة</div>
         } @else {
@@ -203,7 +204,7 @@ export class AdminSpecializationsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   readonly items = signal<SpecializationDto[]>([]);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
   readonly uploadingIcon = signal<boolean>(false);
 
