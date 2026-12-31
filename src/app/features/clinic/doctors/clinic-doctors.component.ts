@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { DoctorDto, SpecializationDto } from '../../../core/models';
+import { AttachmentUrlResolverService } from '../../../core/services/attachment-url-resolver.service';
 import { SpecializationService } from '../../../core/services/specialization.service';
 import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
@@ -158,9 +159,9 @@ import { ClinicApiService } from '../services/clinic-api.service';
                   <tr>
                     <td>
                       <div class="co-user">
-                        @if (doc.imageUrl || doc.doctorImage) {
+                        @if (doctorAvatarUrl(doc)) {
                           <img
-                            [src]="doc.imageUrl || doc.doctorImage!"
+                            [src]="doctorAvatarUrl(doc)"
                             [alt]="doctorDisplayName(doc)"
                             class="avatar avatar--sm avatar--circle co-avatar"
                             appFallback="avatar"
@@ -405,6 +406,7 @@ export class ClinicDoctorsComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly modalService = inject(ModalService);
   private readonly toastService = inject(ToastService);
+  private readonly urlResolver = inject(AttachmentUrlResolverService);
 
   readonly maxDoctors = computed(() => this.authService.currentUser()?.maxDoctors ?? null);
   readonly showAllSpecs = signal(false);
@@ -510,6 +512,15 @@ export class ClinicDoctorsComponent implements OnInit {
     this.filterForm.reset({ searchTerm: '', specializationId: '' });
     this.pageNumber.set(1);
     this.loadDoctors();
+  }
+
+  doctorAvatarUrl(doc: DoctorDto): string {
+    const rec = doc as unknown as Record<string, unknown>;
+    const raw =
+      doc.imageUrl ||
+      doc.doctorImage ||
+      (typeof rec['profilePictureUrl'] === 'string' ? rec['profilePictureUrl'] : '');
+    return raw ? this.urlResolver.resolve(raw) : '';
   }
 
   doctorDisplayEmail(doc: DoctorDto): string {
