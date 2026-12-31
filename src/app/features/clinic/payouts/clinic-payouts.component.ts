@@ -7,7 +7,9 @@ import type {
   ClinicPayoutAccountDto,
   ClinicPayoutSummaryDto,
   PayoutItemDto,
+  PayoutType,
 } from '../../../core/models';
+import { ClinicPayoutService } from '../../../core/services/clinic-payout.service';
 import { SkeletonComponent } from '../../../shared/components';
 import { PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { ModalService } from '../../../shared/services/modal.service';
@@ -133,6 +135,67 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
           <span class="po-stat-value" dir="ltr">{{ totalHistoryCount() | number: '1.0-0' }}</span>
         </div>
       </div>
+    </div>
+
+    <!-- Request Payout Card -->
+    <div class="detail-card settings-card cm-card po-bank-card" style="margin-bottom: var(--space-5);">
+      <div class="cm-card-head">
+        <div>
+          <h5 class="cm-card-title"><i class="bi bi-lightning-charge"></i> طلب صرف الأرباح</h5>
+          <p class="po-card-sub">اختر التحويل العادي (خلال 24 ساعة مجاناً) أو التحويل الفوري مقابل 170 ج + 5% رسوم.</p>
+        </div>
+        <span class="badge badge--dot" [class]="summary().isPayoutEnabled ? 'badge-success' : 'badge-secondary'">
+          {{ summary().isPayoutEnabled ? 'الحساب جاهز للسحب' : 'يتطلب حساب معتمد' }}
+        </span>
+      </div>
+
+      <form [formGroup]="payoutRequestForm" (ngSubmit)="submitPayoutRequest()" class="po-form-shell" novalidate>
+        <div class="po-form-grid">
+          <div class="form-group po-field po-field--half">
+            <label class="form-label" for="poRequestAmount">المبلغ المطلوب ({{ summary().currency }}) <span class="po-req">*</span></label>
+            <input
+              id="poRequestAmount"
+              type="number"
+              class="form-input cm-money-input"
+              formControlName="amount"
+              dir="ltr"
+              min="1"
+              step="1"
+              placeholder="مثال: 1000"
+            />
+          </div>
+
+          <div class="form-group po-field po-field--half">
+            <label class="form-label" for="poPayoutType">نوع التحويل <span class="po-req">*</span></label>
+            <select id="poPayoutType" class="form-select" formControlName="payoutType">
+              <option [ngValue]="0">تحويل عادي (بعد 24 ساعة — مجاناً)</option>
+              <option [ngValue]="1">تحويل فوري Instant (رسوم 170 ج + 5%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="cm-bank-grid po-bank-grid" style="margin-top: var(--space-4);">
+          <div class="cm-bank-item">
+            <span class="cm-bank-label">المبلغ المطلوب</span>
+            <span class="cm-bank-value cm-money" dir="ltr">{{ requestAmount() | number: '1.2-2' }} {{ summary().currency }}</span>
+          </div>
+          <div class="cm-bank-item">
+            <span class="cm-bank-label">رسوم التحويل</span>
+            <span class="cm-bank-value cm-money" dir="ltr">{{ requestFee() | number: '1.2-2' }} {{ summary().currency }}</span>
+          </div>
+          <div class="cm-bank-item">
+            <span class="cm-bank-label">صافي المبلغ المستلم</span>
+            <span class="cm-bank-value cm-money" dir="ltr" style="color: var(--clr-primary);">{{ requestNet() | number: '1.2-2' }} {{ summary().currency }}</span>
+          </div>
+        </div>
+
+        <div class="po-form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="requesting() || !summary().isPayoutEnabled || requestNet() <= 0">
+            <i class="bi bi-send-check"></i>
+            {{ requesting() ? 'جاري إرسال الطلب...' : 'تأكيد طلب الصرف' }}
+          </button>
+        </div>
+      </form>
     </div>
 
     <!-- Unified Bank Account Card -->
@@ -634,11 +697,13 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
 export class ClinicPayoutsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly clinicApi = inject(ClinicApiService);
+  private readonly clinicPayoutService = inject(ClinicPayoutService);
   private readonly modalService = inject(ModalService);
 
   readonly banks = BANK_OPTIONS;
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly requesting = signal(false);
   readonly showAccountForm = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
@@ -666,6 +731,53 @@ export class ClinicPayoutsComponent implements OnInit {
     accountNumber: ['', Validators.required],
     bankTransactionType: ['cash_transfer'],
   });
+
+  readonly payoutRequestForm = this.fb.nonNullable.group({
+    amount: [0, [Validators.required, Validators.min(1)]],
+    payoutType: [0 as PayoutType, Validators.required],
+  });
+
+  requestAmount(): number {
+    return Number(this.payoutRequestForm.controls.amount.value) || 0;
+  }
+
+  requestFee(): number {
+    const amount = this.requestAmount();
+    const type = Number(this.payoutRequestForm.controls.payoutType.value);
+    if (amount <= 0 || type !== 1) return 0;
+    return Math.round((170 + amount * 0.05) * 100) / 100;
+  }
+
+  requestNet(): number {
+    return Math.max(0, Math.round((this.requestAmount() - this.requestFee()) * 100) / 100);
+  }
+
+  submitPayoutRequest(): void {
+    const amount = this.requestAmount();
+    const payoutType = Number(this.payoutRequestForm.controls.payoutType.value) as PayoutType;
+
+    if (!this.summary().isPayoutEnabled) {
+      this.modalService.error('يجب اعتماد الحساب البنكي أولاً قبل طلب الصرف.');
+      return;
+    }
+    if (amount <= 0 || this.requestNet() <= 0) {
+      this.modalService.error('يرجى إدخال مبلغ صحيح بحيث يكون الصافي أكبر من صفر.');
+      return;
+    }
+
+    this.requesting.set(true);
+    this.clinicPayoutService.requestPayout({ amount, payoutType }).subscribe({
+      next: (res) => {
+        this.requesting.set(false);
+        this.modalService.success(`تم إرسال طلب الصرف (${res.batchCode}) بنجاح. الصافي: ${res.netAmount.toFixed(2)} ${res.currency}`);
+        this.loadAll();
+      },
+      error: (err: Error) => {
+        this.requesting.set(false);
+        this.modalService.error(err.message || 'تعذر إرسال طلب الصرف.');
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.loadAll();

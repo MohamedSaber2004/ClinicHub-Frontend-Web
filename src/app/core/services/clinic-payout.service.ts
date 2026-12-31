@@ -4,9 +4,11 @@ import { Observable } from 'rxjs';
 import { ApiRoutes } from '../constants/api-routes';
 import type {
   ClinicPayoutAccountDto,
+  ClinicPayoutRequestResultDto,
   ClinicPayoutSummaryDto,
   PagginatedResult,
   PayoutItemDto,
+  RequestClinicPayoutRequest,
   UpsertPayoutAccountRequest,
 } from '../models';
 import { buildParams, mapData, mapPaginated } from './api-http.util';
@@ -39,5 +41,11 @@ export class ClinicPayoutService {
     return this.http
       .get<unknown>(url)
       .pipe(mapPaginated<PayoutItemDto>('حدث خطأ في جلب سجل التحويلات'));
+  }
+
+  requestPayout(request: RequestClinicPayoutRequest): Observable<ClinicPayoutRequestResultDto> {
+    return this.http
+      .post<unknown>(ApiRoutes.clinicPayouts.request, request)
+      .pipe(mapData<ClinicPayoutRequestResultDto>('حدث خطأ في إرسال طلب صرف الأرباح'));
   }
 }

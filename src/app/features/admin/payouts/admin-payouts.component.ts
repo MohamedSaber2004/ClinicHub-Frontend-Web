@@ -120,6 +120,38 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
               <p class="mb-0">لا توجد دفعات تحويل مسجلة</p>
             </div>
           } @else {
+            <div class="p-3 border-bottom" style="background: var(--clr-surface-subtle);">
+              <div class="small fw-bold text-secondary mb-2">
+                <i class="bi bi-info-circle text-primary me-1"></i>
+                دليل الإجراءات (كيف تتم دورة التحويل)
+              </div>
+              <div class="row g-2">
+                <div class="col-12 col-md-6 col-xl-3">
+                  <div class="p-2 px-3 rounded border bg-white h-100">
+                    <div class="fw-bold small mb-1"><span class="badge badge-primary me-1">1</span>اعتماد</div>
+                    <div class="text-muted small">مراجعة الدفعة والموافقة عليها قبل إرسالها للبنك.</div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                  <div class="p-2 px-3 rounded border bg-white h-100">
+                    <div class="fw-bold small mb-1"><span class="badge badge-warning me-1">2</span>تنفيذ</div>
+                    <div class="text-muted small">إرسال التحويل فعلياً عبر Paymob لحسابات العيادات.</div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                  <div class="p-2 px-3 rounded border bg-white h-100">
+                    <div class="fw-bold small mb-1"><span class="badge badge-info me-1">3</span>مطابقة</div>
+                    <div class="text-muted small">تحديث الحالة من Paymob عند الفشل أو التعليق.</div>
+                  </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                  <div class="p-2 px-3 rounded border bg-white h-100">
+                    <div class="fw-bold small mb-1"><span class="badge badge-danger me-1">4</span>إلغاء</div>
+                    <div class="text-muted small">إيقاف الدفعة وإرجاع الرصيد المحجوز للعيادة.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="table-responsive">
               <table class="custom-table">
                 <thead>
@@ -128,7 +160,7 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                     <th>الفترة</th>
                     <th>العناصر</th>
                     <th>الإجمالي</th>
-                    <th>الناجح / الفاشل</th>
+                    <th title="عدد التحويلات الناجحة مقابل الفاشلة">الناجح / الفاشل</th>
                     <th>الحالة</th>
                     <th>إجراءات</th>
                   </tr>
@@ -157,17 +189,22 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                         </span>
                       </td>
                       <td>
-                        <div class="d-flex flex-wrap gap-1">
+                        <div class="d-flex flex-wrap gap-1 align-items-center">
                           @if (b.status === 0) {
-                            <button type="button" class="btn btn-primary btn-sm" (click)="batchAction('approve', b)">اعتماد</button>
-                            <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="batchAction('cancel', b)">إلغاء</button>
+                            <button type="button" class="btn btn-primary btn-sm" title="مراجعة الدفعة والموافقة عليها قبل الإرسال للبنك" (click)="batchAction('approve', b)">اعتماد الدفعة</button>
+                            <button type="button" class="btn btn-ghost btn-sm text-danger" title="إيقاف الدفعة وإرجاع الرصيد للعيادة" (click)="batchAction('cancel', b)">إلغاء</button>
                           } @else if (b.status === 1) {
-                            <button type="button" class="btn btn-primary btn-sm" (click)="batchAction('execute', b)">تنفيذ</button>
-                            <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="batchAction('cancel', b)">إلغاء</button>
+                            <button type="button" class="btn btn-primary btn-sm" title="إرسال التحويل فعلياً إلى حسابات العيادات عبر Paymob" (click)="batchAction('execute', b)">تنفيذ التحويل</button>
+                            <button type="button" class="btn btn-ghost btn-sm text-danger" title="إيقاف الدفعة وإرجاع الرصيد للعيادة" (click)="batchAction('cancel', b)">إلغاء</button>
                           } @else if (b.status === 2 || b.status === 4 || b.status === 5) {
-                            <button type="button" class="btn btn-secondary btn-sm" (click)="batchAction('reconcile', b)">مطابقة</button>
+                            <button type="button" class="btn btn-secondary btn-sm" title="جلب أحدث حالة للتحويل من بوابة Paymob للتأكد هل نجح أم فشل" (click)="batchAction('reconcile', b)">
+                              <i class="bi bi-arrow-repeat me-1"></i>
+                              تحديث الحالة (مطابقة)
+                            </button>
+                          } @else if (b.status === 3) {
+                            <span class="text-success small fw-semibold"><i class="bi bi-check-circle me-1"></i>تمت — لا يوجد إجراء</span>
                           } @else {
-                            <span class="text-muted small">—</span>
+                            <span class="text-muted small">ملغاة</span>
                           }
                         </div>
                       </td>

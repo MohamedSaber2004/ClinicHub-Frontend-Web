@@ -154,12 +154,14 @@ export class PublicLayoutComponent implements OnInit, OnDestroy {
   private readonly subscriptionService = inject(SubscriptionService);
 
   readonly mobileMenuOpen = signal(false);
+  readonly subscriptionChecked = signal(false);
   readonly isAuthenticated = this.authService.isAuthenticated;
   readonly dashboardRoute = computed(() => this.authService.getDefaultRouteForRole());
   readonly canShowDashboard = computed(() => {
     if (!this.isAuthenticated()) return false;
     const isClinicRole = this.authService.hasRole(UserRole.ClinicOwner, UserRole.ClinicManager);
-    return !isClinicRole || this.authService.hasActivePlan();
+    if (!isClinicRole) return true;
+    return this.subscriptionChecked() && this.authService.hasActivePlan();
   });
 
   readonly navItems: PublicNavItem[] = [
@@ -191,9 +193,11 @@ export class PublicLayoutComponent implements OnInit, OnDestroy {
             maxDoctors: (sub as { maxDoctors?: number | null } | null)?.maxDoctors ?? null,
             maxStaff: (sub as { maxStaff?: number | null } | null)?.maxStaff ?? null,
           });
+          this.subscriptionChecked.set(true);
         },
         error: () => {
           this.authService.setPlanState({ hasActivePlan: false });
+          this.subscriptionChecked.set(true);
         },
       });
     }

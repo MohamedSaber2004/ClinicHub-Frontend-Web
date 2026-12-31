@@ -280,6 +280,7 @@ export const ApiRoutes = {
     get account() { return `${buildBaseRoute()}/clinic/payout-account`; },
     get summary() { return `${buildBaseRoute()}/clinic/payouts/summary`; },
     get history() { return `${buildBaseRoute()}/clinic/payouts/history`; },
+    get request() { return `${buildBaseRoute()}/clinic/payouts/request`; },
   },
 
   adminPayouts: {

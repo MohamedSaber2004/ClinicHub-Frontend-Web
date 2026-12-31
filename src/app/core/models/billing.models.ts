@@ -388,6 +388,25 @@ export interface ClinicLedgerCreditDto {
   availableBalance: number;
 }
 
+export type PayoutType = 0 | 1; // 0 = Standard, 1 = Instant
+
+export interface RequestClinicPayoutRequest {
+  amount: number;
+  payoutType: PayoutType;
+}
+
+export interface ClinicPayoutRequestResultDto {
+  itemId: string;
+  batchId: string;
+  batchCode: string;
+  amount: number;
+  feeAmount: number;
+  netAmount: number;
+  currency: string;
+  payoutType: PayoutType;
+  status: number;
+}
+
 export interface PayoutItemDto {
   id: string;
   batchId: string;
@@ -395,6 +414,9 @@ export interface PayoutItemDto {
   clinicId: string;
   clinicName: string;
   amount: number;
+  payoutType?: PayoutType;
+  feeAmount?: number;
+  netAmount?: number;
   currency: string;
   status: number;
   bankCode: string;

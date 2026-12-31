@@ -1053,3 +1053,121 @@
         gap: var(--space-2);
     }
 }
+
+/* ============================================================
+   ClinicHub v3 — System-Wide UI/UX Polish Layer
+   "Modern Clinical Atelier": unified states, focus-visible
+   accessibility, tabular data clarity, mobile touch targets.
+   ============================================================ */
+
+/* Unified accessible focus ring across all interactive controls */
+.btn:focus-visible,
+.form-input:focus-visible,
+.form-select:focus-visible,
+.sidebar-item:focus-visible,
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--clr-primary);
+    outline-offset: 2px;
+}
+
+/* Tactile button press & disabled readability */
+.btn {
+    transition:
+        background-color var(--dur-fs) var(--ease-standard),
+        border-color var(--dur-fs) var(--ease-standard),
+        color var(--dur-fs) var(--ease-standard),
+        transform var(--dur-fs) var(--ease-spring),
+        box-shadow var(--dur-fs) var(--ease-standard);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.99);
+}
+
+.btn:disabled {
+    opacity: 0.58;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Cleaner, calmer surfaces for cards & tables */
+.detail-card,
+.table-card,
+.stat-card {
+    border: 1px solid var(--clr-border-subtle);
+    box-shadow: 0 1px 2px rgba(10, 46, 38, 0.03), 0 6px 20px rgba(10, 46, 38, 0.035);
+    transition: border-color var(--dur-fs) var(--ease-standard), box-shadow var(--dur-fs) var(--ease-standard);
+}
+
+.stat-card:hover {
+    border-color: var(--clr-border-strong);
+    box-shadow: 0 2px 6px rgba(10, 46, 38, 0.05), 0 10px 24px rgba(10, 46, 38, 0.05);
+}
+
+/* Crisp form inputs with unmistakable focus state */
+.form-input,
+.form-select {
+    border-color: var(--clr-border-strong);
+    transition: border-color var(--dur-fs) var(--ease-standard), box-shadow var(--dur-fs) var(--ease-standard);
+}
+
+.form-input:hover:not(:disabled):not(:focus),
+.form-select:hover:not(:disabled):not(:focus) {
+    border-color: var(--clr-field-border);
+}
+
+.form-input:focus,
+.form-select:focus {
+    border-color: var(--clr-primary);
+    box-shadow: 0 0 0 3px rgba(13, 95, 78, 0.12);
+    outline: none;
+}
+
+/* High-legibility tables with tabular numbers */
+.custom-table {
+    font-variant-numeric: tabular-nums;
+}
+
+.custom-table thead th {
+    background: var(--clr-table-header);
+    color: var(--clr-ink-500);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border-bottom: 1px solid var(--clr-border);
+}
+
+.custom-table tbody tr {
+    transition: background-color var(--dur-fs) var(--ease-standard);
+}
+
+.custom-table tbody tr:hover {
+    background: var(--clr-emerald-25);
+}
+
+/* Page header polish */
+.page-header {
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-5);
+    border-bottom: 1px solid var(--clr-border-subtle);
+}
+
+/* Mobile touch target ergonomics */
+@media (max-width: 768px) {
+    .btn,
+    .form-input,
+    .form-select {
+        min-height: 44px;
+    }
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
