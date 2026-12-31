@@ -137,7 +137,42 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
       </div>
     </div>
 
+    <!-- Navigation Tabs (Eliminates vertical scroll) -->
+    <div class="d-flex flex-wrap gap-2 mb-4 border-bottom pb-2" role="tablist">
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="activeTab() === 'request'"
+        [class.btn-ghost]="activeTab() !== 'request'"
+        (click)="activeTab.set('request')"
+      >
+        <i class="bi bi-lightning-charge me-1"></i>
+        طلب صرف الأرباح
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="activeTab() === 'bank'"
+        [class.btn-ghost]="activeTab() !== 'bank'"
+        (click)="activeTab.set('bank')"
+      >
+        <i class="bi bi-bank2 me-1"></i>
+        الحساب البنكي
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="activeTab() === 'history'"
+        [class.btn-ghost]="activeTab() !== 'history'"
+        (click)="activeTab.set('history')"
+      >
+        <i class="bi bi-journal-text me-1"></i>
+        سجل التحويلات ({{ totalHistoryCount() }})
+      </button>
+    </div>
+
     <!-- Request Payout Card -->
+    @if (activeTab() === 'request') {
     <div class="detail-card settings-card cm-card po-bank-card" style="margin-bottom: var(--space-5);">
       <div class="cm-card-head">
         <div>
@@ -197,8 +232,10 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
         </div>
       </form>
     </div>
+    }
 
     <!-- Unified Bank Account Card -->
+    @if (activeTab() === 'bank') {
     <div id="payoutAccountSection" class="detail-card settings-card cm-card po-bank-card">
       <div class="cm-card-head">
         <div>
@@ -348,12 +385,24 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
         </div>
       }
     </div>
+    }
 
     <!-- History Table -->
+    @if (activeTab() === 'history') {
     <div class="table-card cm-list-card">
-      <div class="table-card-header cm-ledger-head">
+      <div class="table-card-header cm-ledger-head flex-wrap gap-2">
         <h3 class="table-card-title">سجل التحويلات</h3>
-        <span class="badge badge-info">{{ totalHistoryCount() }} دفعة</span>
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select form-select-sm" style="width: auto; min-width: 150px;" [value]="historyStatusFilter()" (change)="historyStatusFilter.set($any($event.target).value)">
+            <option value="all">كل الحالات</option>
+            <option value="0">بانتظار الإرسال</option>
+            <option value="1">قيد التنفيذ</option>
+            <option value="2">تم الصرف</option>
+            <option value="3">فشل</option>
+            <option value="4">ملغي</option>
+          </select>
+          <span class="badge badge-info">{{ filteredHistory().length }} دفعة</span>
+        </div>
       </div>
       <div class="table-responsive">
         <table class="custom-table cm-ledger">
@@ -371,12 +420,12 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
               <tr>
                 <td colspan="5" class="p-3"><app-skeleton variant="table" [rows]="5" [columns]="5" ariaLabel="جاري تحميل سجل التحويلات..." /></td>
               </tr>
-            } @else if (history().length === 0) {
+            } @else if (filteredHistory().length === 0) {
               <tr>
-                <td colspan="5" class="table-empty cm-empty-row">لا توجد تحويلات سابقة بعد</td>
+                <td colspan="5" class="table-empty cm-empty-row">لا توجد تحويلات مطابقة للفلتر المحدد</td>
               </tr>
             } @else {
-              @for (item of history(); track item.id) {
+              @for (item of filteredHistory(); track item.id) {
                 <tr>
                   <td class="cm-money">{{ item.batchCode || '—' }}</td>
                   <td>{{ bankName(item.bankCode) }} — <span class="cm-money" dir="ltr">{{ item.maskedAccountNumber }}</span></td>
@@ -397,6 +446,7 @@ const BANK_OPTIONS: ReadonlyArray<{ code: string; name: string }> = [
         (pageChange)="onPageChange($event)"
       />
     </div>
+    }
   `,
   styles: [`
     .po-hero {
@@ -704,6 +754,8 @@ export class ClinicPayoutsComponent implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly requesting = signal(false);
+  readonly activeTab = signal<'request' | 'bank' | 'history'>('request');
+  readonly historyStatusFilter = signal<string>('all');
   readonly showAccountForm = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
@@ -816,10 +868,18 @@ export class ClinicPayoutsComponent implements OnInit {
   }
 
   openAccountEditor(): void {
+    this.activeTab.set('bank');
     this.showAccountForm.set(true);
     setTimeout(() => {
       document.getElementById('payoutAccountSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
+  }
+
+  filteredHistory(): PayoutItemDto[] {
+    const f = this.historyStatusFilter();
+    const list = this.history();
+    if (f === 'all') return list;
+    return list.filter((item) => String(item.status) === f);
   }
 
   onPageChange(page: number): void {

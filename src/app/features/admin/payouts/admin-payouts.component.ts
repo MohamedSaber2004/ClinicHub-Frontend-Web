@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AdminApiService } from '../services/admin-api.service';
+import { AdminPayoutService } from '../../../core/services/admin-payout.service';
 import type {
   PayoutAccountAdminDto,
   PayoutBatchDto,
@@ -261,7 +262,10 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                         }
                       </td>
                       <td>
-                        <div class="d-flex gap-1">
+                        <div class="d-flex flex-wrap gap-1">
+                          <button type="button" class="btn btn-secondary btn-sm" title="إضافة رصيد تجريبي للعيادة لاختبار السحب والتحويل" (click)="openCredit(a)">
+                            <i class="bi bi-plus-circle me-1"></i>إضافة رصيد
+                          </button>
                           @if (a.status !== 1) {
                             <button type="button" class="btn btn-primary btn-sm" (click)="verifyAccount(a)">توثيق</button>
                           }
@@ -312,6 +316,36 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
         </div>
       }
 
+      @if (creditTarget()) {
+        <div class="modal d-block" role="dialog" aria-modal="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-custom">
+              <div class="modal-header">
+                <h2 class="modal-title h5 mb-0">إضافة رصيد لعيادة: {{ creditTarget()!.clinicName }}</h2>
+                <button type="button" class="btn-close" aria-label="إغلاق" (click)="creditTarget.set(null)"></button>
+              </div>
+              <div class="modal-body d-flex flex-column gap-3">
+                <div>
+                  <label class="form-label">المبلغ (EGP)</label>
+                  <input type="number" class="form-input" dir="ltr" min="1" step="1" [(ngModel)]="creditAmount" placeholder="مثال: 1000" />
+                </div>
+                <div>
+                  <label class="form-label">ملاحظات (اختياري)</label>
+                  <textarea class="form-input" rows="2" [(ngModel)]="creditNotes" placeholder="رصيد تجريبي لاختبار التحويل الفوري"></textarea>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" (click)="creditTarget.set(null)">إلغاء</button>
+                <button type="button" class="btn btn-primary" [disabled]="crediting() || creditAmount <= 0" (click)="confirmCredit()">
+                  {{ crediting() ? 'جاري الإضافة...' : 'تأكيد إضافة الرصيد' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+      }
+
       @if (rejectTarget()) {
         <div class="modal d-block" role="dialog" aria-modal="true">
           <div class="modal-dialog modal-dialog-centered">
@@ -338,6 +372,7 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
 })
 export class AdminPayoutsComponent implements OnInit {
   private readonly adminApi = inject(AdminApiService);
+  private readonly adminPayoutService = inject(AdminPayoutService);
   private readonly modal = inject(ModalService);
   private readonly toast = inject(ToastService);
 
@@ -354,6 +389,11 @@ export class AdminPayoutsComponent implements OnInit {
 
   readonly rejectTarget = signal<PayoutAccountAdminDto | null>(null);
   rejectReason = '';
+
+  readonly creditTarget = signal<PayoutAccountAdminDto | null>(null);
+  readonly crediting = signal(false);
+  creditAmount = 1000;
+  creditNotes = 'رصيد تجريبي لاختبار التحويل';
   minimumPayoutAmount = 0;
 
   ngOnInit(): void {
@@ -518,6 +558,36 @@ export class AdminPayoutsComponent implements OnInit {
       },
       error: (err) => this.toast.error(err?.message || 'تعذر توثيق الحساب'),
     });
+  }
+
+  openCredit(a: PayoutAccountAdminDto): void {
+    this.creditAmount = 1000;
+    this.creditNotes = 'رصيد تجريبي لاختبار التحويل';
+    this.creditTarget.set(a);
+  }
+
+  confirmCredit(): void {
+    const a = this.creditTarget();
+    if (!a || this.creditAmount <= 0) return;
+    this.crediting.set(true);
+    this.adminPayoutService
+      .creditClinic({
+        clinicId: a.clinicId,
+        amount: Number(this.creditAmount),
+        notes: this.creditNotes.trim() || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          this.crediting.set(false);
+          this.creditTarget.set(null);
+          this.toast.success(`تم إضافة ${res.amount} ${res.currency} لرصيد العيادة بنجاح`);
+          this.loadAll();
+        },
+        error: (err) => {
+          this.crediting.set(false);
+          this.toast.error(err?.message || 'تعذر إضافة الرصيد للعيادة');
+        },
+      });
   }
 
   openReject(a: PayoutAccountAdminDto): void {
