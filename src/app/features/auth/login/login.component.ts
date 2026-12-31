@@ -139,7 +139,7 @@ export class LoginComponent implements OnInit {
         next: () => {
           this.submitting.set(false);
           if (this.authService.role() === UserRole.Patient) {
-            this.authService.logout(false);
+            this.authService.logout();
             this.errorMessage.set('عذراً، هذا الحساب حساب مريض وليس لديه صلاحية الدخول إلى لوحة التحكم.');
             return;
           }
