@@ -129,7 +129,34 @@ import { PaginationComponent, SkeletonComponent, ToastService } from '../../../s
         </div>
       </div>
 
+      <!-- Tabs to avoid stacking both tables vertically -->
+      <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeTab() === 'payments'"
+            (click)="activeTab.set('payments')"
+          >
+            <i class="bi bi-receipt me-1" aria-hidden="true"></i>
+            سجل المعاملات ({{ totalCount() }})
+          </button>
+        </li>
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link"
+            [class.active]="activeTab() === 'clinics'"
+            (click)="activeTab.set('clinics')"
+          >
+            <i class="bi bi-building me-1" aria-hidden="true"></i>
+            ملخص مدفوعات العيادات ({{ clinicsSummary().length }})
+          </button>
+        </li>
+      </ul>
+
       <!-- Payments Table -->
+      @if (activeTab() === 'payments') {
       <div class="card p-3 mb-3">
         @if (loading()) {
           <app-skeleton variant="table" [rows]="6" [columns]="8" ariaLabel="جاري تحميل المعاملات..." />
@@ -191,11 +218,14 @@ import { PaginationComponent, SkeletonComponent, ToastService } from '../../../s
           />
         }
       </div>
+      }
 
       <!-- Clinics Summary -->
-      @if (clinicsSummary().length > 0) {
+      @if (activeTab() === 'clinics') {
         <div class="card p-3">
-          <h2 class="h6 mb-3">ملخص مدفوعات العيادات</h2>
+          @if (clinicsSummary().length === 0) {
+            <div class="text-center text-muted py-4">لا توجد بيانات ملخص للعيادات</div>
+          } @else {
           <div class="table-responsive">
             <table class="custom-table">
               <thead>
@@ -220,6 +250,7 @@ import { PaginationComponent, SkeletonComponent, ToastService } from '../../../s
               </tbody>
             </table>
           </div>
+          }
         </div>
       }
 
@@ -291,6 +322,7 @@ export class AdminPaymentsComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
 
+  readonly activeTab = signal<'payments' | 'clinics'>('payments');
   readonly payments = signal<AdminPaymentDto[]>([]);
   readonly stats = signal<PaymentStatsDto | null>(null);
   readonly clinicsSummary = signal<ClinicPaymentsSummaryDto[]>([]);
