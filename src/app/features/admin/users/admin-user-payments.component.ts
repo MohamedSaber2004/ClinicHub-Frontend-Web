@@ -22,11 +22,28 @@ import { SkeletonComponent, UserSubSidebarComponent } from '../../../shared';
 
       <div class="col-lg-9">
         <div class="card p-3">
-          <h1 class="h5 mb-3">مدفوعات المستخدم {{ user()?.fullName ? '— ' + user()!.fullName : '' }}</h1>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h1 class="h5 mb-0">مدفوعات المستخدم {{ user()?.fullName ? '— ' + user()!.fullName : '' }}</h1>
+            <select
+              class="form-select form-select-sm"
+              style="width: auto; min-width: 150px;"
+              aria-label="تصفية المدفوعات حسب الحالة"
+              [value]="statusFilter()"
+              (change)="statusFilter.set($any($event.target).value)"
+            >
+              <option value="all">كل الحالات</option>
+              <option value="0">معلق</option>
+              <option value="1">مدفوع</option>
+              <option value="2">فاشل</option>
+              <option value="3">مسترجع</option>
+            </select>
+          </div>
           @if (loading()) {
             <app-skeleton variant="table" [rows]="4" [columns]="5" />
-          } @else if ((user()?.payments?.length ?? 0) === 0) {
-            <div class="text-center text-muted py-4">لا توجد مدفوعات مسجلة</div>
+          } @else if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          } @else if (filteredPayments().length === 0) {
+            <div class="text-center text-muted py-4">لا توجد مدفوعات مطابقة</div>
           } @else {
             <div class="table-responsive">
               <table class="custom-table">
@@ -40,7 +57,7 @@ import { SkeletonComponent, UserSubSidebarComponent } from '../../../shared';
                   </tr>
                 </thead>
                 <tbody>
-                  @for (p of user()!.payments; track p.paymentId) {
+                  @for (p of filteredPayments(); track p.paymentId) {
                     <tr>
                       <td class="fw-semibold">{{ p.amount | number: '1.2-2' }} {{ p.currency || 'ج.م' }}</td>
                       <td><span class="badge badge-subtle">{{ getTypeLabel(p.type) }}</span></td>
@@ -69,20 +86,36 @@ export class AdminUserPaymentsComponent implements OnInit {
   readonly userId = signal<string>('');
   readonly user = signal<AdminUserOverviewDto | null>(null);
   readonly loading = signal<boolean>(true);
+  readonly errorMessage = signal<string | null>(null);
+  readonly statusFilter = signal<string>('all');
+
+  filteredPayments() {
+    const list = this.user()?.payments ?? [];
+    const f = this.statusFilter();
+    return f === 'all' ? list : list.filter((p) => String(p.status) === f);
+  }
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.userId.set(id);
-    if (!id) {
-      this.loading.set(false);
-      return;
-    }
-    this.adminApi.getUserOverview(id).subscribe({
-      next: (u) => {
-        this.user.set(u);
+    this.route.paramMap.subscribe((params) => {
+      const id = params.get('id') ?? '';
+      this.userId.set(id);
+      if (!id) {
+        this.errorMessage.set('معرف المستخدم غير صالح');
         this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
+        return;
+      }
+      this.loading.set(true);
+      this.errorMessage.set(null);
+      this.adminApi.getUserOverview(id).subscribe({
+        next: (u) => {
+          this.user.set(u);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.errorMessage.set(err?.message || 'تعذر تحميل المدفوعات');
+          this.loading.set(false);
+        },
+      });
     });
   }
 

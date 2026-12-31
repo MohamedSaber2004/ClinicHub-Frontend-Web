@@ -153,6 +153,25 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                 </div>
               </div>
             </div>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 border-bottom">
+              <div class="fw-semibold small">دفعات التحويل ({{ filteredBatches().length }})</div>
+              <select
+                class="form-select form-select-sm"
+                style="width: auto; min-width: 170px;"
+                aria-label="تصفية الدفعات حسب الحالة"
+                [value]="batchStatusFilter()"
+                (change)="batchStatusFilter.set($any($event.target).value)"
+              >
+                <option value="all">كل الحالات</option>
+                <option value="0">مسودة</option>
+                <option value="1">معتمدة بانتظار التنفيذ</option>
+                <option value="2">قيد التنفيذ</option>
+                <option value="3">مكتملة</option>
+                <option value="4">نجحت جزئياً</option>
+                <option value="5">فاشلة</option>
+                <option value="6">ملغاة</option>
+              </select>
+            </div>
             <div class="table-responsive">
               <table class="custom-table">
                 <thead>
@@ -167,7 +186,7 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                   </tr>
                 </thead>
                 <tbody>
-                  @for (b of batches(); track b.id) {
+                  @for (b of filteredBatches(); track b.id) {
                     <tr>
                       <td class="font-monospace small" dir="ltr">
                         {{ b.code }}
@@ -239,6 +258,29 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
           @if (accounts().length === 0) {
             <div class="text-center text-muted py-4">لا توجد حسابات بنكية مسجلة</div>
           } @else {
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <input
+                type="text"
+                class="form-input form-input-sm"
+                style="max-width: 260px;"
+                placeholder="بحث باسم العيادة أو صاحب الحساب..."
+                [value]="accountSearch()"
+                (input)="accountSearch.set($any($event.target).value)"
+              />
+              <select
+                class="form-select form-select-sm"
+                style="width: auto; min-width: 160px;"
+                aria-label="تصفية الحسابات حسب الحالة"
+                [value]="accountStatusFilter()"
+                (change)="accountStatusFilter.set($any($event.target).value)"
+              >
+                <option value="all">كل الحالات</option>
+                <option value="0">بانتظار الاعتماد</option>
+                <option value="1">معتمد</option>
+                <option value="2">مرفوض</option>
+                <option value="3">موقوف</option>
+              </select>
+            </div>
             <div class="table-responsive">
               <table class="custom-table">
                 <thead>
@@ -253,7 +295,7 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                   </tr>
                 </thead>
                 <tbody>
-                  @for (a of accounts(); track a.id) {
+                  @for (a of filteredAccounts(); track a.id) {
                     <tr>
                       <td class="fw-semibold">{{ a.clinicName }}</td>
                       <td>{{ a.holderName }}</td>
@@ -393,6 +435,29 @@ export class AdminPayoutsComponent implements OnInit {
   readonly batchPage = signal<number>(1);
   readonly batchTotalCount = signal<number>(0);
   readonly batchTotalPages = signal<number>(0);
+  readonly batchStatusFilter = signal<string>('all');
+  readonly accountSearch = signal<string>('');
+  readonly accountStatusFilter = signal<string>('all');
+
+  filteredBatches(): PayoutBatchDto[] {
+    const f = this.batchStatusFilter();
+    const list = this.batches();
+    return f === 'all' ? list : list.filter((b) => String(b.status) === f);
+  }
+
+  filteredAccounts(): PayoutAccountAdminDto[] {
+    const q = this.accountSearch().trim().toLowerCase();
+    const st = this.accountStatusFilter();
+    return this.accounts().filter((a) => {
+      if (st !== 'all' && String(a.status) !== st) return false;
+      if (!q) return true;
+      return (
+        (a.clinicName ?? '').toLowerCase().includes(q) ||
+        (a.holderName ?? '').toLowerCase().includes(q) ||
+        (a.bankCode ?? '').toLowerCase().includes(q)
+      );
+    });
+  }
 
   readonly rejectTarget = signal<PayoutAccountAdminDto | null>(null);
   rejectReason = '';
