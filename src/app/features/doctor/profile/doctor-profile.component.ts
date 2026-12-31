@@ -250,7 +250,7 @@ export class DoctorProfileComponent implements OnInit {
     }
   }
 
-  private submitUpdate(profilePictureUrl?: string): void {
+  private submitUpdate(profileImageUrl?: string): void {
     const f = this.profileForm.getRawValue();
     this.auth
       .updateProfile({
@@ -258,7 +258,7 @@ export class DoctorProfileComponent implements OnInit {
         phoneNumber: f.phoneNumber.trim() || null,
         birthDate: f.birthDate || null,
         gender: f.gender ? Number(f.gender) : null,
-        ...(profilePictureUrl ? { profilePictureUrl } : {}),
+        ...(profileImageUrl ? { profileImageUrl } : {}),
       })
       .subscribe({
         next: () => {
