@@ -25,6 +25,8 @@ import { SkeletonComponent, UserSubSidebarComponent } from '../../../shared';
           <h1 class="h5 mb-3">الزيارات والتقييمات {{ user()?.fullName ? '— ' + user()!.fullName : '' }}</h1>
           @if (loading()) {
             <app-skeleton variant="table" [rows]="4" [columns]="5" />
+          } @else if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
           } @else if ((user()?.recentVisits?.length ?? 0) === 0) {
             <div class="text-center text-muted py-4">لا توجد زيارات مسجلة</div>
           } @else {
@@ -65,20 +67,29 @@ export class AdminUserVisitsComponent implements OnInit {
   readonly userId = signal<string>('');
   readonly user = signal<AdminUserOverviewDto | null>(null);
   readonly loading = signal<boolean>(true);
+  readonly errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.userId.set(id);
-    if (!id) {
-      this.loading.set(false);
-      return;
-    }
-    this.adminApi.getUserOverview(id).subscribe({
-      next: (u) => {
-        this.user.set(u);
+    this.route.paramMap.subscribe((params) => {
+      const id = params.get('id') ?? '';
+      this.userId.set(id);
+      if (!id) {
+        this.errorMessage.set('معرف المستخدم غير صالح');
         this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
+        return;
+      }
+      this.loading.set(true);
+      this.errorMessage.set(null);
+      this.adminApi.getUserOverview(id).subscribe({
+        next: (u) => {
+          this.user.set(u);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.errorMessage.set(err?.message || 'تعذر تحميل الزيارات والتقييمات');
+          this.loading.set(false);
+        },
+      });
     });
   }
 
