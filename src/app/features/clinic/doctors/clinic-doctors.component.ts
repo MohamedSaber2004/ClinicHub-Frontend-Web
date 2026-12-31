@@ -530,6 +530,7 @@ export class ClinicDoctorsComponent implements OnInit {
     const rec = doc as unknown as Record<string, unknown>;
     const candidate =
       doc.fullName ||
+      (typeof rec['userName'] === 'string' ? rec['userName'] : '') ||
       (typeof rec['name'] === 'string' ? rec['name'] : '') ||
       (typeof rec['doctorName'] === 'string' ? rec['doctorName'] : '') ||
       (typeof rec['userFullName'] === 'string' ? rec['userFullName'] : '');
@@ -593,6 +594,7 @@ export class ClinicDoctorsComponent implements OnInit {
     const email = rawEmail === '—' ? '' : rawEmail;
     const phone =
       doc.phoneNumber ||
+      (typeof rec['userPhoneNumber'] === 'string' ? rec['userPhoneNumber'] : '') ||
       (typeof rec['phone'] === 'string' ? rec['phone'] : '') ||
       (typeof rec['mobile'] === 'string' ? rec['mobile'] : '') ||
       '';
