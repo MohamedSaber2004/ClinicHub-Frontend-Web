@@ -624,6 +624,41 @@ export class ClinicDoctorsComponent implements OnInit {
     this.editingDoctor.set(null);
   }
 
+  private buildDoctorUpdatePayload(
+    editing: DoctorDto,
+    raw: ReturnType<typeof this.doctorForm.getRawValue>,
+  ) {
+    const rec = editing as unknown as Record<string, unknown>;
+    const originalName = this.doctorDisplayName(editing) === 'طبيب غير مسمى' ? '' : this.doctorDisplayName(editing);
+    const originalEmail = this.doctorDisplayEmail(editing) === '—' ? '' : this.doctorDisplayEmail(editing);
+    const originalPhone =
+      editing.phoneNumber ||
+      (typeof rec['userPhoneNumber'] === 'string' ? rec['userPhoneNumber'] : '') ||
+      (typeof rec['phone'] === 'string' ? rec['phone'] : '') ||
+      (typeof rec['mobile'] === 'string' ? rec['mobile'] : '') ||
+      '';
+    const originalBirthDate = (
+      editing.birthDate ||
+      (typeof rec['dateOfBirth'] === 'string' ? rec['dateOfBirth'] : '') ||
+      (typeof rec['dob'] === 'string' ? rec['dob'] : '') ||
+      ''
+    ).slice(0, 10);
+
+    const payload: Record<string, unknown> = {};
+    if (raw.fullName.trim() !== originalName.trim()) payload['fullName'] = raw.fullName.trim();
+    if (raw.email.trim().toLowerCase() !== originalEmail.trim().toLowerCase()) payload['email'] = raw.email.trim();
+    if (raw.phoneNumber.trim() !== originalPhone.trim()) payload['phoneNumber'] = raw.phoneNumber.trim();
+    if (raw.gender !== (editing.gender ?? 1)) payload['gender'] = raw.gender;
+    if ((Number(raw.yearsOfExperience) || 0) !== (editing.yearsOfExperience ?? 0)) {
+      payload['yearsOfExperience'] = Number(raw.yearsOfExperience) || 0;
+    }
+    if ((raw.birthDate || '') !== originalBirthDate) payload['birthDate'] = raw.birthDate || null;
+    if ((raw.bio || '') !== (editing.bio || '')) payload['bio'] = raw.bio || null;
+    if (raw.isActive !== (editing.isActive !== false)) payload['isActive'] = raw.isActive;
+
+    return payload;
+  }
+
   submitDoctor(): void {
     if (this.doctorForm.invalid) {
       this.doctorForm.markAllAsTouched();
@@ -639,16 +674,7 @@ export class ClinicDoctorsComponent implements OnInit {
 
     const editing = this.editingDoctor();
     const request$ = editing
-      ? this.clinicApi.updateDoctor(editing.id, {
-          fullName: raw.fullName,
-          email: raw.email,
-          phoneNumber: raw.phoneNumber,
-          gender: raw.gender,
-          yearsOfExperience: Number(raw.yearsOfExperience) || 0,
-          birthDate: raw.birthDate || null,
-          bio: raw.bio || null,
-          isActive: raw.isActive,
-        })
+      ? this.clinicApi.updateDoctor(editing.id, this.buildDoctorUpdatePayload(editing, raw))
       : this.clinicApi.createDoctor({
           clinicId,
           specializationId: raw.specializationId,
