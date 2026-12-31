@@ -159,6 +159,7 @@ export class PublicLayoutComponent implements OnInit, OnDestroy {
   readonly dashboardRoute = computed(() => this.authService.getDefaultRouteForRole());
   readonly canShowDashboard = computed(() => {
     if (!this.isAuthenticated()) return false;
+    if (this.authService.role() === UserRole.Patient) return false;
     const isClinicRole = this.authService.hasRole(UserRole.ClinicOwner, UserRole.ClinicManager);
     if (!isClinicRole) return true;
     return this.subscriptionChecked() && this.authService.hasActivePlan();

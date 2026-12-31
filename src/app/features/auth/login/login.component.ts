@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, AuthenticatedApiError } from '../../../core/auth/auth.service';
-import { DevicePlatform } from '../../../core/models';
+import { DevicePlatform, UserRole } from '../../../core/models';
 import { FcmService } from '../../../core/services/fcm.service';
 
 @Component({
@@ -138,6 +138,11 @@ export class LoginComponent implements OnInit {
       .subscribe({
         next: () => {
           this.submitting.set(false);
+          if (this.authService.role() === UserRole.Patient) {
+            this.authService.logout(false);
+            this.errorMessage.set('عذراً، هذا الحساب حساب مريض وليس لديه صلاحية الدخول إلى لوحة التحكم.');
+            return;
+          }
           const target =
             this.returnUrl && this.returnUrl.startsWith('/')
               ? this.returnUrl

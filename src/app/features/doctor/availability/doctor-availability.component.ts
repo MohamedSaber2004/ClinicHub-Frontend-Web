@@ -96,43 +96,43 @@ interface AvailabilityRowModel {
         <div class="ds-availability">
           @for (row of rows(); track row.uid) {
             <div class="availability-row">
-              <select class="availability-day form-select auth-form-control" [(ngModel)]="row.dayOfWeek" aria-label="اليوم">
+              <select class="availability-day form-select" [(ngModel)]="row.dayOfWeek" aria-label="اليوم">
                 <option value="">اليوم</option>
                 @for (day of dayNames; track $index) {
                   <option [value]="$index.toString()">{{ day }}</option>
                 }
               </select>
 
-              <select class="availability-from-hour form-select auth-form-control" [(ngModel)]="row.fromHour" aria-label="ساعة البداية">
+              <select class="availability-from-hour form-select" [(ngModel)]="row.fromHour" aria-label="ساعة البداية">
                 <option value="">—</option>
                 @for (h of hours; track h) {
                   <option [value]="h.toString()">{{ h }}</option>
                 }
               </select>
-              <select class="availability-from-minute form-select auth-form-control" [(ngModel)]="row.fromMinute" aria-label="دقيقة البداية">
+              <select class="availability-from-minute form-select" [(ngModel)]="row.fromMinute" aria-label="دقيقة البداية">
                 @for (m of minutes; track m) {
                   <option [value]="m">{{ m }}</option>
                 }
               </select>
-              <select class="availability-from-period form-select auth-form-control" [(ngModel)]="row.fromPeriod" aria-label="فترة البداية">
+              <select class="availability-from-period form-select" [(ngModel)]="row.fromPeriod" aria-label="فترة البداية">
                 <option value="AM">صباحاً</option>
                 <option value="PM">مساءً</option>
               </select>
 
               <span class="availability-sep">إلى</span>
 
-              <select class="availability-to-hour form-select auth-form-control" [(ngModel)]="row.toHour" aria-label="ساعة النهاية">
+              <select class="availability-to-hour form-select" [(ngModel)]="row.toHour" aria-label="ساعة النهاية">
                 <option value="">—</option>
                 @for (h of hours; track h) {
                   <option [value]="h.toString()">{{ h }}</option>
                 }
               </select>
-              <select class="availability-to-minute form-select auth-form-control" [(ngModel)]="row.toMinute" aria-label="دقيقة النهاية">
+              <select class="availability-to-minute form-select" [(ngModel)]="row.toMinute" aria-label="دقيقة النهاية">
                 @for (m of minutes; track m) {
                   <option [value]="m">{{ m }}</option>
                 }
               </select>
-              <select class="availability-to-period form-select auth-form-control" [(ngModel)]="row.toPeriod" aria-label="فترة النهاية">
+              <select class="availability-to-period form-select" [(ngModel)]="row.toPeriod" aria-label="فترة النهاية">
                 <option value="AM">صباحاً</option>
                 <option value="PM">مساءً</option>
               </select>

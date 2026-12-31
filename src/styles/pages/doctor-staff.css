@@ -872,14 +872,16 @@
 
 .ds-availability .availability-row select {
   width: auto;
-  min-width: var(--space-9);
-  min-height: var(--space-7);
-  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-3);
-  font-family: var(--ff-data);
+  min-width: 78px;
+  min-height: 40px;
+  padding: 6px 12px 6px 28px;
+  font-family: var(--ff-body);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-sm);
   color: var(--clr-text);
   background-color: var(--clr-surface);
+  background-position: left 8px center;
+  background-size: 12px;
   border: 1px solid var(--clr-field-border);
   border-radius: var(--radius-sm);
   transition: border-color var(--dur-fs) var(--ease-standard), box-shadow var(--dur-fs) var(--ease-standard);
@@ -892,8 +894,13 @@
 }
 
 .ds-availability .availability-day {
-  min-width: var(--space-10);
+  min-width: 132px;
   font-family: var(--ff-body);
+}
+
+.ds-availability .availability-from-period,
+.ds-availability .availability-to-period {
+  min-width: 96px;
 }
 
 .ds-availability .availability-sep {
