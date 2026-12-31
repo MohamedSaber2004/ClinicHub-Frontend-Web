@@ -169,7 +169,14 @@ type PayoutTab = 'batches' | 'accounts' | 'eligibility';
                 <tbody>
                   @for (b of batches(); track b.id) {
                     <tr>
-                      <td class="font-monospace small" dir="ltr">{{ b.code }}</td>
+                      <td class="font-monospace small" dir="ltr">
+                        {{ b.code }}
+                        @if (b.code.startsWith('INST-')) {
+                          <span class="badge badge-warning ms-1" title="طلب تحويل فوري (رسوم 170 ج + 5%)">فوري Instant</span>
+                        } @else if (b.code.startsWith('REQ-')) {
+                          <span class="badge badge-info ms-1" title="طلب تحويل عادي (خلال 24 ساعة)">عادي</span>
+                        }
+                      </td>
                       <td class="small tabular" dir="ltr">{{ b.periodFrom | date: 'shortDate' }} - {{ b.periodTo | date: 'shortDate' }}</td>
                       <td class="tabular">{{ b.itemsCount }}</td>
                       <td class="fw-semibold tabular text-nowrap" dir="ltr">{{ b.totalAmount | number: '1.0-2' }} {{ b.currency }}</td>
