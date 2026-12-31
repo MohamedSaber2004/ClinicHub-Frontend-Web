@@ -30,6 +30,29 @@ const NEVER_REFRESH_PATHS = [
  */
 let refreshInFlight$: Observable<AuthResponseDto> | null = null;
 let subscriptionRedirectInFlight = false;
+let accountDeletedRedirectInFlight = false;
+
+const ACCOUNT_DELETED_ERROR_PHRASES = [
+  'user not found',
+  'account not found',
+  'account deleted',
+  'user deleted',
+  'has been deleted',
+  'is deleted',
+  'account disabled',
+  'user is inactive',
+  'المستخدم غير موجود',
+  'الحساب غير موجود',
+  'تم حذف الحساب',
+  'تم حذف المستخدم',
+  'الحساب محذوف',
+  'الحساب معطل',
+] as const;
+
+const ACCOUNT_CHECK_PATHS = [
+  '/auth/profile',
+  '/auth/refresh-token',
+] as const;
 
 const SUBSCRIPTION_ERROR_PHRASES = [
   'active subscription required',
@@ -41,10 +64,6 @@ const SUBSCRIPTION_ERROR_PHRASES = [
   'انتهى الاشتراك',
   'يتطلب اشتراك',
   'اشتراك نشط',
-  'الوصول غير مصرح',
-  'غير مصرح',
-  'forbidden',
-  'unauthorized',
 ] as const;
 
 const SUBSCRIPTION_EXEMPT_ROUTES = [
@@ -85,6 +104,21 @@ function isSubscriptionExemptUrl(url: string): boolean {
   return SUBSCRIPTION_EXEMPT_ROUTES.some((seg) => lower.includes(seg));
 }
 
+function isAccountDeletedOrMissingError(error: HttpErrorResponse, url: string): boolean {
+  const lowerUrl = (url || '').toLowerCase();
+  if (error.status === 404 && ACCOUNT_CHECK_PATHS.some((p) => lowerUrl.includes(p))) {
+    return true;
+  }
+  if (![401, 403, 404].includes(error.status)) {
+    return false;
+  }
+  const msg = extractHttpErrorMessage(error).toLowerCase();
+  if (!msg) {
+    return false;
+  }
+  return ACCOUNT_DELETED_ERROR_PHRASES.some((phrase) => msg.includes(phrase.toLowerCase()));
+}
+
 function isNeverAuthPath(url: string): boolean {
   const lower = url.toLowerCase();
   return NEVER_SEND_TOKEN_PATHS.some((p) => lower.includes(p));
@@ -122,6 +156,25 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (
+        !neverAuth &&
+        Boolean(token) &&
+        isAccountDeletedOrMissingError(error, req.url) &&
+        !accountDeletedRedirectInFlight
+      ) {
+        accountDeletedRedirectInFlight = true;
+        toastService.error('تم حذف أو تعطيل هذا الحساب. تم تسجيل خروجك تلقائياً.');
+
+        authService.clearSession();
+        void router.navigate(['/auth/login'], { replaceUrl: true }).finally(() => {
+          setTimeout(() => {
+            accountDeletedRedirectInFlight = false;
+          }, 1000);
+        });
+
+        return throwError(() => error);
+      }
+
+      if (
         isSubscriptionRequiredError(error) &&
         !isSubscriptionExemptUrl(router.url) &&
         !subscriptionRedirectInFlight
@@ -144,7 +197,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       const isAuthError = is401 || error.status === 403;
       const canRefresh = !neverRefresh && Boolean(token) && Boolean(authService.refreshTokenValue());
 
-      if (!isAuthError || !canRefresh) {
+      if (!isAuthError) {
+        return throwError(() => error);
+      }
+
+      if (!canRefresh) {
+        if (is401 && !neverRefresh) {
+          authService.clearSession();
+          void router.navigate(['/auth/login'], { replaceUrl: true });
+        }
         return throwError(() => error);
       }
 
