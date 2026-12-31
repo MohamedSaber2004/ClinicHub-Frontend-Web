@@ -158,7 +158,9 @@ export class DoctorProfileComponent implements OnInit {
   readonly avatarUrl = computed(() => this.urlResolver.resolve(this.profile()?.profilePictureUrl ?? this.auth.currentUser()?.profilePictureUrl));
   readonly birthDateText = computed(() => {
     const bd = this.profile()?.birthDate;
-    return bd ? bd.slice(0, 10) : '';
+    if (!bd) return '';
+    const date = bd.slice(0, 10);
+    return date.startsWith('0001-') ? '' : date;
   });
 
   readonly profileForm = this.fb.nonNullable.group({
