@@ -188,6 +188,8 @@ export class PublicLayoutComponent implements OnInit, OnDestroy {
             hasActivePlan: !isExpired,
             planId: sub?.planId ?? null,
             planName: sub?.planName ?? null,
+            maxDoctors: (sub as { maxDoctors?: number | null } | null)?.maxDoctors ?? null,
+            maxStaff: (sub as { maxStaff?: number | null } | null)?.maxStaff ?? null,
           });
         },
         error: () => {

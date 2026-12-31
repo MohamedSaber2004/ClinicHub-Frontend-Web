@@ -478,6 +478,8 @@ export class ClinicLayoutComponent implements OnInit, OnDestroy {
           hasActivePlan: !isExpired,
           planId: sub.planId,
           planName: sub.planName,
+          maxDoctors: (sub as { maxDoctors?: number | null }).maxDoctors ?? null,
+          maxStaff: (sub as { maxStaff?: number | null }).maxStaff ?? null,
         });
       },
       error: () => undefined,
