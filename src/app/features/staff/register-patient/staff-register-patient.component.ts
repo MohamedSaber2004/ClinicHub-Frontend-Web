@@ -33,6 +33,13 @@ import { ModalService } from '../../../shared/services';
     </div>
 
     <div class="table-card ds-panel ds-register-card">
+      @if (doctorsError()) {
+        <div class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          {{ doctorsError() }}
+          <button type="button" class="btn btn-ghost btn-sm" (click)="loadDoctors()">إعادة المحاولة</button>
+        </div>
+      }
       <form [formGroup]="registerForm" (ngSubmit)="submit()" class="ds-register-form">
         <div class="ds-field-group">
           <h3 class="ds-field-group-title">
@@ -119,6 +126,7 @@ export class StaffRegisterPatientComponent implements OnInit {
   private readonly modal = inject(ModalService);
 
   readonly loadingDoctors = signal(true);
+  readonly doctorsError = signal('');
   readonly submitting = signal(false);
   readonly doctors = signal<StaffDoctorDto[]>([]);
 
@@ -133,16 +141,18 @@ export class StaffRegisterPatientComponent implements OnInit {
     this.loadDoctors();
   }
 
-  private loadDoctors(): void {
+  loadDoctors(): void {
     this.loadingDoctors.set(true);
+    this.doctorsError.set('');
     this.http.get<unknown>(ApiRoutes.staffDashboard.doctors).subscribe({
       next: (res) => {
         const raw = this.unwrap<StaffDoctorDto[] | { items?: StaffDoctorDto[] }>(res);
         this.doctors.set(Array.isArray(raw) ? raw : (raw?.items ?? []));
         this.loadingDoctors.set(false);
       },
-      error: () => {
+      error: (err) => {
         this.loadingDoctors.set(false);
+        this.doctorsError.set(extractApiErrorMessage(err?.error, 'حدث خطأ أثناء تحميل قائمة الأطباء'));
       },
     });
   }
@@ -154,20 +164,31 @@ export class StaffRegisterPatientComponent implements OnInit {
       return;
     }
 
+    const clinicId = this.auth.clinicId();
+    if (!clinicId) {
+      this.modal.error('تعذر تحديد العيادة الحالية، يرجى إعادة تسجيل الدخول');
+      return;
+    }
+
     const now = new Date();
     const end = new Date(now.getTime() + 30 * 60 * 1000);
     const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
+    const localDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const isSameDay =
+      end.getFullYear() === now.getFullYear() &&
+      end.getMonth() === now.getMonth() &&
+      end.getDate() === now.getDate();
 
     const payload: RegisterPatientFromStaffRequest = {
       fullName: f.fullName.trim(),
       phoneNumber: f.phoneNumber.trim(),
       doctorId: f.doctorId,
       complaint: f.complaint.trim() || null,
-      appointmentDate: `${now.toISOString().split('T')[0]}T00:00:00`,
+      appointmentDate: `${localDate}T00:00:00`,
       startTime: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
-      endTime: `${pad(end.getHours())}:${pad(end.getMinutes())}`,
+      endTime: isSameDay ? `${pad(end.getHours())}:${pad(end.getMinutes())}` : '23:59',
       appointmentType: 0,
-      clinicId: this.auth.clinicId() ?? '',
+      clinicId,
     };
 
     this.submitting.set(true);

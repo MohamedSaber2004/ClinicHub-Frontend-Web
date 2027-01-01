@@ -1958,7 +1958,8 @@
    12.4 · Reception registration — grouped fieldset sections
    ------------------------------------------------------------ */
 .ds-register-card {
-  max-width: calc(var(--space-11) * 5);
+  max-width: 720px;
+  width: 100%;
 }
 
 .ds-register-form {
