@@ -100,6 +100,11 @@ import { ClinicApiService } from '../services/clinic-api.service';
                         <button type="button" class="btn btn-sm btn-primary" (click)="accept(app)">قبول</button>
                         <button type="button" class="btn btn-sm btn-outline-danger" (click)="reject(app)">رفض</button>
                       }
+                      @if (app.status === 1) {
+                        <button type="button" class="btn btn-sm btn-outline-danger" (click)="cancelWithRefund(app)">
+                          <i class="bi bi-x-circle"></i> إلغاء وإرجاع الفلوس
+                        </button>
+                      }
                       <button type="button" class="btn btn-sm btn-outline" (click)="openStatusModal(app)">
                         تحديث الحالة
                       </button>
@@ -269,6 +274,25 @@ export class ClinicDoctorAppointmentsComponent implements OnInit {
         this.loadAppointments();
       },
       error: (err: Error) => this.modalService.error(err.message || 'تعذر رفض الموعد'),
+    });
+  }
+
+  async cancelWithRefund(app: DoctorAppointmentDto): Promise<void> {
+    const ok = await this.modalService.confirm(
+      'المريض دفع مبلغ الحجز بالفعل. إلغاء الموعد يرد له المبلغ كاملًا ويخرج من قائمة مواعيده. هل تريد المتابعة؟',
+      {
+        title: 'إلغاء الموعد وإرجاع المبلغ',
+        confirmLabel: 'تأكيد الإلغاء',
+      }
+    );
+    if (!ok) return;
+
+    this.clinicApi.updateAppointmentStatus(app.id, 2, null).subscribe({
+      next: () => {
+        this.toastService.success('تم إلغاء الموعد وسيتم رد مبلغ الحجز للمريض');
+        this.loadAppointments();
+      },
+      error: (err: Error) => this.modalService.error(err.message || 'تعذر إلغاء الموعد'),
     });
   }
 
