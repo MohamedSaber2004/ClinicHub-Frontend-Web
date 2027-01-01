@@ -1,9 +1,11 @@
-import { Component, OnInit, inject, signal, ViewEncapsulation } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, ViewEncapsulation } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ApiRoutes } from '../../../core/constants/api-routes';
 import type { PagginatedResult, StaffAppointmentDto } from '../../../core/models';
+import { PusherRealtimeService } from '../../../core/services/pusher-realtime.service';
 import { extractApiErrorMessage } from '../../../core/utils';
 import { PaginationComponent, SkeletonComponent } from '../../../shared/components';
 import { ModalService } from '../../../shared/services';
@@ -240,6 +242,8 @@ export class StaffAppointmentsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private readonly modal = inject(ModalService);
+  private readonly realtime = inject(PusherRealtimeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly statusChips = STAFF_APPOINTMENT_STATUS_CHIPS;
   readonly loading = signal(true);
@@ -266,6 +270,11 @@ export class StaffAppointmentsComponent implements OnInit {
     const initialStatus = this.route.snapshot.queryParamMap.get('status') ?? '';
     this.activeStatus.set(initialStatus);
     this.loadAppointments();
+
+    this.realtime
+      .on('data-changed')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.loadAppointments());
   }
 
   applyFilters(): void {
