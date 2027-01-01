@@ -17,6 +17,7 @@ export * from './fcm.service';
 export * from './notification.service';
 export * from './plan.service';
 export * from './platform-setting.service';
+export * from './pusher-realtime.service';
 export * from './ratings.service';
 export * from './specialization.service';
 export * from './staff-dashboard.service';

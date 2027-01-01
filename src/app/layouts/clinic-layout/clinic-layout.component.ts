@@ -14,6 +14,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { Permission, PlanFeature, UserRole } from '../../core/models';
 import { AttachmentUrlResolverService } from '../../core/services/attachment-url-resolver.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { PusherRealtimeService } from '../../core/services/pusher-realtime.service';
 import { SubscriptionService } from '../../core/services/subscription.service';
 import { ConfirmModalComponent } from '../../shared/components/confirm-modal/confirm-modal.component';
 import { ErrorModalComponent } from '../../shared/components/error-modal/error-modal.component';
@@ -342,6 +343,7 @@ export class ClinicLayoutComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
+  private readonly realtime = inject(PusherRealtimeService);
   private readonly subscriptionService = inject(SubscriptionService);
   private readonly urlResolver = inject(AttachmentUrlResolverService);
 
@@ -469,6 +471,7 @@ export class ClinicLayoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (!this.authService.isAuthenticated()) return;
     this.authService.getProfile().subscribe({ error: () => undefined });
+    this.realtime.connect();
     this.subscriptionService.getMySubscription().subscribe({
       next: (sub) => {
         if (!sub) return;

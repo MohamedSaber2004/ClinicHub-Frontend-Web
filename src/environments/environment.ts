@@ -9,6 +9,11 @@ export interface FirebaseEnvironmentConfig {
   vapidKey: string;
 }
 
+export interface PusherEnvironmentConfig {
+  key: string;
+  cluster: string;
+}
+
 export interface AppEnvironment {
   production: boolean;
   apiBaseUrl: string;
@@ -16,6 +21,7 @@ export interface AppEnvironment {
   filesBaseUrl: string;
   googleMapsApiKey: string;
   firebase: FirebaseEnvironmentConfig;
+  pusher: PusherEnvironmentConfig;
 }
 
 export const environment: AppEnvironment = {
@@ -33,5 +39,9 @@ export const environment: AppEnvironment = {
     appId: '1:1077893614286:web:be3f460b60b1dd290c9e9f',
     measurementId: 'G-FQGVDLQC6Q',
     vapidKey: '',
+  },
+  pusher: {
+    key: '9b5941864596e85a6f57',
+    cluster: 'eu',
   },
 };

@@ -13,6 +13,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../../core/auth/auth.service';
 import { AttachmentUrlResolverService } from '../../core/services/attachment-url-resolver.service';
 import { NotificationService } from '../../core/services/notification.service';
+import { PusherRealtimeService } from '../../core/services/pusher-realtime.service';
 import { ConfirmModalComponent } from '../../shared/components/confirm-modal/confirm-modal.component';
 import { ErrorModalComponent } from '../../shared/components/error-modal/error-modal.component';
 import { LoadingOverlayComponent } from '../../shared/components/loading-overlay/loading-overlay.component';
@@ -206,6 +207,7 @@ export class StaffLayoutComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
+  private readonly realtime = inject(PusherRealtimeService);
   private readonly urlResolver = inject(AttachmentUrlResolverService);
 
   readonly profile = input<LayoutUserProfile | null>(null);
@@ -257,6 +259,7 @@ export class StaffLayoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (!this.authService.isAuthenticated()) return;
     this.authService.getProfile().subscribe({ error: () => undefined });
+    this.realtime.connect();
     this.refreshUnreadCount();
     this.pollTimer = setInterval(() => this.refreshUnreadCount(), 60000);
   }

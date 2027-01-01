@@ -14,4 +14,8 @@ export const environment = {
     measurementId: 'G-FQGVDLQC6Q',
     vapidKey: '',
   },
+  pusher: {
+    key: '9b5941864596e85a6f57',
+    cluster: 'eu',
+  },
 };
