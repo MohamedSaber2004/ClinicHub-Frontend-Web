@@ -155,27 +155,30 @@ import {
                           <i class="bi bi-x-lg"></i>
                         </button>
                       </div>
-                    } @else if (app.statusKey === 'confirmed' || app.statusKey === 'accepted') {
+                    } @else if (app.statusKey === 'confirmed') {
                       <div class="table-actions">
                         <button
                           type="button"
                           class="btn btn-sm btn-outline-primary ds-action"
+                          title="تسجيل وصول المريض للعيادة وإضافته لطابور الانتظار"
                           [disabled]="busyId() === app.id"
                           (click)="checkIn(app.id)"
                         >
-                          <i class="bi bi-box-arrow-in-right"></i> تسجيل وصول
+                          <i class="bi bi-box-arrow-in-right"></i> تسجيل وصول للعيادة
                         </button>
-                        @if (app.statusKey === 'accepted') {
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-outline-danger ds-action ds-action--danger"
-                            title="رفض"
-                            [disabled]="busyId() === app.id"
-                            (click)="openRejectModal(app.id)"
-                          >
-                            <i class="bi bi-x-lg"></i>
-                          </button>
-                        }
+                      </div>
+                    } @else if (app.statusKey === 'accepted') {
+                      <div class="table-actions">
+                        <span class="table-hint"><i class="bi bi-hourglass-split"></i> بانتظار الدفع</span>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger ds-action ds-action--danger"
+                          title="رفض"
+                          [disabled]="busyId() === app.id"
+                          (click)="openRejectModal(app.id)"
+                        >
+                          <i class="bi bi-x-lg"></i>
+                        </button>
                       </div>
                     } @else if (app.statusKey === 'awaiting-payment') {
                       <span class="table-hint"><i class="bi bi-hourglass-split"></i> بانتظار دفع المريض</span>
@@ -371,15 +374,17 @@ export class StaffAppointmentsComponent implements OnInit {
   }
 
   async checkIn(id: string): Promise<void> {
-    const ok = await this.modal.confirm('هل تريد تسجيل وصول هذا المريض؟');
+    const ok = await this.modal.confirm(
+      'هل وصل المريض إلى العيادة بالفعل؟ سيتم تسجيل حضوره وإضافته إلى طابور الانتظار.'
+    );
     if (!ok) return;
 
     this.busyId.set(id);
     this.http.put<unknown>(ApiRoutes.staffDashboard.checkIn(id), null).subscribe({
       next: () => {
         this.busyId.set(null);
-        this.modal.success('تم تسجيل وصول المريض بنجاح');
-        this.patchRowStatus(id, 'confirmed');
+        this.modal.success('تم تسجيل وصول المريض للعيادة وإضافته لطابور الانتظار');
+        this.loadAppointments();
       },
       error: (err) => {
         this.busyId.set(null);
