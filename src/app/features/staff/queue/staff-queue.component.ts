@@ -301,7 +301,7 @@ export class StaffQueueComponent implements OnInit {
     if (!ok) return;
 
     this.busyId.set(targetId);
-    this.http.post<unknown>(ApiRoutes.staffDashboard.checkIn(targetId), {}).subscribe({
+    this.http.put<unknown>(ApiRoutes.staffDashboard.checkIn(targetId), null).subscribe({
       next: () => {
         this.busyId.set(null);
         this.modal.success('تم تسجيل وصول المريض بنجاح');
@@ -320,7 +320,7 @@ export class StaffQueueComponent implements OnInit {
     if (!ok) return;
 
     this.busyId.set(targetId);
-    this.http.post<unknown>(ApiRoutes.staffDashboard.complete(targetId), {}).subscribe({
+    this.http.put<unknown>(ApiRoutes.staffDashboard.complete(targetId), null).subscribe({
       next: () => {
         this.busyId.set(null);
         this.modal.success('تم إنهاء الكشف بنجاح');

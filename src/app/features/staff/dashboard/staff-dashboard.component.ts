@@ -391,7 +391,7 @@ export class StaffDashboardComponent implements OnInit {
     if (!ok) return;
 
     this.busyId.set(id);
-    this.http.post<unknown>(ApiRoutes.staffDashboard.approve(id), {}).subscribe({
+    this.http.put<unknown>(ApiRoutes.staffDashboard.approve(id), null).subscribe({
       next: () => {
         this.busyId.set(null);
         this.modal.success('تم قبول الحجز وتم إرسال رابط الدفع للمريض');
@@ -422,7 +422,7 @@ export class StaffDashboardComponent implements OnInit {
     this.closeRejectModal();
 
     this.busyId.set(id);
-    this.http.post<unknown>(ApiRoutes.staffDashboard.reject(id), { reason }).subscribe({
+    this.http.put<unknown>(ApiRoutes.staffDashboard.reject(id), { reason }).subscribe({
       next: () => {
         this.busyId.set(null);
         this.modal.success('تم رفض الحجز');
