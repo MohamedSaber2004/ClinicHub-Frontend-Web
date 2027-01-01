@@ -92,6 +92,8 @@ import { ModalService } from '../../../shared/services';
               <select id="doctorSelect" class="form-select" formControlName="doctorId">
                 @if (loadingDoctors()) {
                   <option value="">-- جاري تحميل الأطباء --</option>
+                } @else if (doctors().length === 0) {
+                  <option value="">-- لا يوجد أطباء متاحين حالياً --</option>
                 } @else {
                   <option value="">-- اختر الطبيب --</option>
                   @for (doc of doctors(); track doc.id) {
@@ -146,8 +148,13 @@ export class StaffRegisterPatientComponent implements OnInit {
     this.doctorsError.set('');
     this.http.get<unknown>(ApiRoutes.staffDashboard.doctors).subscribe({
       next: (res) => {
-        const raw = this.unwrap<StaffDoctorDto[] | { items?: StaffDoctorDto[] }>(res);
-        this.doctors.set(Array.isArray(raw) ? raw : (raw?.items ?? []));
+        const raw = this.unwrap<unknown>(res);
+        const list = this.extractList(raw);
+        this.doctors.set(
+          list
+            .map((item) => this.normalizeDoctor(item))
+            .filter((d): d is StaffDoctorDto => Boolean(d.id && d.fullName))
+        );
         this.loadingDoctors.set(false);
       },
       error: (err) => {
@@ -212,5 +219,48 @@ export class StaffRegisterPatientComponent implements OnInit {
       if ('Data' in rec && rec['Data'] !== undefined) return rec['Data'] as T;
     }
     return res as T;
+  }
+
+  private extractList(raw: unknown): Record<string, unknown>[] {
+    if (Array.isArray(raw)) {
+      return raw.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'));
+    }
+    if (raw && typeof raw === 'object') {
+      const rec = raw as Record<string, unknown>;
+      for (const key of ['items', 'Items', 'doctors', 'Doctors', 'results', 'Results']) {
+        const val = rec[key];
+        if (Array.isArray(val)) {
+          return val.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'));
+        }
+      }
+    }
+    return [];
+  }
+
+  private normalizeDoctor(item: Record<string, unknown>): StaffDoctorDto {
+    const pickStr = (...keys: string[]): string => {
+      for (const key of keys) {
+        const val = item[key];
+        if (typeof val === 'string' && val.trim()) return val.trim();
+      }
+      return '';
+    };
+
+    const id = pickStr('id', 'doctorId', 'Id', 'DoctorId');
+    const fullName = pickStr('fullName', 'FullName', 'doctorName', 'DoctorName', 'name', 'Name');
+    const specializationNameAr = pickStr(
+      'specializationNameAr',
+      'SpecializationNameAr',
+      'specializationAr',
+      'specializationName',
+      'SpecializationName'
+    );
+
+    return {
+      ...item,
+      id,
+      fullName,
+      specializationNameAr: specializationNameAr || null,
+    };
   }
 }
