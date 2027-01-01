@@ -78,19 +78,29 @@ import { ClinicApiService } from '../services/clinic-api.service';
     }
 
     @if (packages().length > 0) {
-      <div class="packages-row cm-package-row">
+      <div class="row g-3 mb-4">
         @for (pkg of packages(); track pkg.id) {
-          <div class="package-mini-card cm-package-card">
-            <div class="package-mini-name cm-package-name">{{ pkg.nameAr || pkg.name }}</div>
-            <div class="package-mini-desc cm-package-desc">{{ pkg.descriptionAr || pkg.description }}</div>
-            <div class="package-mini-price cm-package-price">{{ pkg.price | number: '1.0-0' }} ج.م / {{ pkg.durationDays }} يوم</div>
-            <div class="package-mini-meta cm-package-meta">
-              <div><i class="bi bi-megaphone"></i> {{ pkg.maxAds > 0 ? 'حتى ' + pkg.maxAds + ' إعلانات نشطة' : 'إعلانات غير محدودة' }}</div>
-              <div><i class="bi bi-eye"></i> {{ pkg.maxImpressions > 0 ? (pkg.maxImpressions | number: '1.0-0') + ' مشاهدة مؤكدة' : 'مشاهدات غير محدودة' }}</div>
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="card h-100 p-3 d-flex flex-column gap-2 package-mini-card cm-package-card">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="package-mini-name cm-package-name fw-semibold">{{ pkg.nameAr || pkg.name }}</div>
+                <span class="badge badge-info flex-shrink-0">{{ pkg.durationDays }} يوم</span>
+              </div>
+              @if (pkg.descriptionAr || pkg.description) {
+                <div class="package-mini-desc cm-package-desc text-muted small">{{ pkg.descriptionAr || pkg.description }}</div>
+              }
+              <div class="package-mini-price cm-package-price fw-bold fs-5 mt-1">
+                {{ pkg.price | number: '1.0-0' }} ج.م
+                <span class="text-muted fw-normal fs-6">/ {{ pkg.durationDays }} يوم</span>
+              </div>
+              <div class="package-mini-meta cm-package-meta small text-muted d-flex flex-column gap-1 mb-2">
+                <div><i class="bi bi-megaphone me-1"></i> {{ pkg.maxAds > 0 ? 'حتى ' + pkg.maxAds + ' إعلانات نشطة' : 'إعلانات غير محدودة' }}</div>
+                <div><i class="bi bi-eye me-1"></i> {{ pkg.maxImpressions > 0 ? (pkg.maxImpressions | number: '1.0-0') + ' مشاهدة مؤكدة' : 'مشاهدات غير محدودة' }}</div>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-auto cm-package-cta" (click)="openBuyModal(pkg.id)">
+                <i class="bi bi-cart-plus me-1"></i> شراء هذه الباقة
+              </button>
             </div>
-            <button type="button" class="btn btn-outline-primary btn-sm cm-package-cta" (click)="openBuyModal(pkg.id)">
-              شراء هذه الباقة
-            </button>
           </div>
         }
       </div>
@@ -204,9 +214,19 @@ import { ClinicApiService } from '../services/clinic-api.service';
                     <div class="col-md-6">
                       <div class="form-group">
                         <label class="form-label" for="buyDuration">المدة (أيام)</label>
-                        <select id="buyDuration" class="form-select" formControlName="durationDays">
-                          @for (d of durationOptions(); track d) {
-                            <option [ngValue]="d">{{ d }} يوم</option>
+                        <select
+                          id="buyDuration"
+                          class="form-select"
+                          formControlName="durationDays"
+                          [attr.disabled]="durationOptions().length === 0 ? '' : null"
+                          (change)="onDurationChange()"
+                        >
+                          @if (durationOptions().length === 0) {
+                            <option [ngValue]="0">اختر الباقة أولاً</option>
+                          } @else {
+                            @for (d of durationOptions(); track d) {
+                              <option [ngValue]="d">{{ d }} يوم</option>
+                            }
                           }
                         </select>
                         <p class="form-hint">المدة تكون مضاعفاً صحيحاً لمدة الباقة.</p>
@@ -321,6 +341,9 @@ export class ClinicMarketingComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly uploadedLogos = signal<string[]>([]);
 
+  readonly selectedPackageId = signal('');
+  readonly selectedDurationDays = signal(0);
+
   readonly showBuyModal = signal(false);
   readonly showPaymentModal = signal(false);
 
@@ -350,7 +373,7 @@ export class ClinicMarketingComponent implements OnInit {
   });
 
   readonly selectedPackage = computed(() => {
-    const id = this.buyForm.controls.packageId.value;
+    const id = this.selectedPackageId();
     return this.packages().find((p) => p.id === id) ?? null;
   });
 
@@ -367,7 +390,7 @@ export class ClinicMarketingComponent implements OnInit {
 
   readonly previewPrice = computed(() => {
     const pkg = this.selectedPackage();
-    const duration = Number(this.buyForm.controls.durationDays.value);
+    const duration = this.selectedDurationDays();
     if (!pkg || pkg.durationDays <= 0 || duration <= 0) return '0.00';
     return (pkg.price * (duration / pkg.durationDays)).toFixed(2);
   });
@@ -411,8 +434,17 @@ export class ClinicMarketingComponent implements OnInit {
   }
 
   onPackageChange(): void {
-    const pkg = this.selectedPackage();
-    this.buyForm.patchValue({ durationDays: pkg?.durationDays ?? 0 });
+    const id = this.buyForm.controls.packageId.value;
+    this.selectedPackageId.set(id);
+    const pkg = this.packages().find((p) => p.id === id) ?? null;
+    const baseDays = pkg?.durationDays ?? 0;
+    this.selectedDurationDays.set(baseDays);
+    this.buyForm.patchValue({ durationDays: baseDays });
+  }
+
+  onDurationChange(): void {
+    const duration = Number(this.buyForm.controls.durationDays.value) || 0;
+    this.selectedDurationDays.set(duration);
   }
 
   onFilesSelected(event: Event): void {
